@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Termos de Serviço — NovelForge</title>
     <meta name="description" content="Termos de Serviço do aplicativo editorial NovelForge." />
+    <link rel="icon" type="image/png" href="./logo-novelforge-120x120.png" />
     <style>
       :root {
         --bg: #111317;
@@ -45,6 +46,20 @@
         padding-bottom: 20px;
         border-bottom: 1px solid var(--border);
         margin-bottom: 32px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+      }
+      .logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        object-fit: cover;
+        display: block;
       }
       .brand-name {
         font-family: Georgia, 'Times New Roman', serif;
@@ -96,7 +111,16 @@
   <body>
     <div class="wrap">
       <header>
-        <a class="brand-name" href="./index.html">NovelForge</a>
+        <a class="brand" href="./index.html">
+          <img
+            src="./logo-novelforge-120x120.png"
+            alt="Logo do NovelForge"
+            class="logo"
+            width="34"
+            height="34"
+          />
+          <span class="brand-name">NovelForge</span>
+        </a>
         <nav aria-label="Navegação principal">
           <a href="./index.html">Início</a>
           <a href="./privacidade.html">Política de Privacidade</a>

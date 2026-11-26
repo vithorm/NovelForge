@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Política de Privacidade — NovelForge</title>
+    <meta
+      name="description"
+      content="Política de Privacidade do aplicativo NovelForge e declaração de uso limitado de dados da API do Google Drive."
+    />
+    <style>
+      :root {
+        --bg: #111317;
+        --surface: #181c22;
+        --border: #2a313c;
+        --text: #e8edf3;
+        --muted: #98a4b5;
+        --accent-soft: #78b5c8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+      a {
+        color: var(--accent-soft);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .wrap {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 32px 24px 64px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 32px;
+      }
+      .brand-name {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      nav {
+        display: flex;
+        gap: 20px;
+        font-size: 14px;
+      }
+      h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 30px;
+        margin: 0 0 8px;
+      }
+      .updated {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 28px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 28px 0 10px;
+        color: var(--text);
+      }
+      p,
+      li {
+        font-size: 15px;
+        color: var(--muted);
+      }
+      ul {
+        padding-left: 20px;
+      }
+      .notice {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin: 20px 0;
+      }
+      footer {
+        margin-top: 48px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand-name" href="./index.html">NovelForge</a>
+        <nav aria-label="Navegação principal">
+          <a href="./index.html">Início</a>
+          <a href="./privacidade.html">Política de Privacidade</a>
+          <a href="./termos.html">Termos de Serviço</a>
+        </nav>
+      </header>
+
+      <main>
+        <h1>Política de Privacidade</h1>
+        <div class="updated">Última atualização: novembro de 2026</div>
+
+        <p>
+          A sua privacidade e a confidencialidade dos seus manuscritos são prioridade absoluta no
+          <strong>NovelForge</strong>. Esta Política de Privacidade explica quais informações são acessadas quando você
+          utiliza o aplicativo e como esses dados são tratados.
+        </p>
+
+        <h2>1. Armazenamento local (sem banco de dados do desenvolvedor)</h2>
+        <p>
+          O NovelForge funciona de forma local (<em>offline-first</em>). Todos os seus projetos, capítulos, anotações,
+          personagens e configurações são armazenados exclusivamente em banco de dados local (SQLite) no seu próprio
+          dispositivo (Windows ou Android). O desenvolvedor do NovelForge <strong>não mantém servidores nem bancos de
+          dados na nuvem</strong> com o conteúdo dos seus livros.
+        </p>
+
+        <h2>2. Integração opcional com o Google Drive</h2>
+        <p>
+          O usuário pode, opcionalmente, conectar sua própria conta Google para abrir, editar e atualizar manuscritos
+          diretamente no seu Google Drive pessoal. Para essa funcionalidade:
+        </p>
+        <ul>
+          <li>
+            <strong>Permissão mínima utilizada:</strong> o aplicativo solicita apenas o escopo não sensível
+            <code>https://www.googleapis.com/auth/drive.file</code>, em conjunto com o seletor oficial
+            <strong>Google Picker</strong>.
+          </li>
+          <li>
+            <strong>Acesso restrito aos arquivos escolhidos:</strong> o NovelForge só consegue ler ou atualizar os
+            arquivos que você selecionar explicitamente no Google Picker ou criar dentro do próprio aplicativo. Ele não
+            acessa outros arquivos ou pastas da sua conta Google Drive.
+          </li>
+          <li>
+            <strong>Autenticação e tokens em memória:</strong> o login Google é intermediado pelo Firebase
+            Authentication exclusivamente para autenticação OAuth. O token de acesso do Google permanece apenas na
+            memória RAM durante a sessão ativa, nunca é salvo em disco, <code>localStorage</code> ou servidores
+            externos, e é descartado imediatamente ao sair da conta ou fechar o aplicativo.
+          </li>
+          <li>
+            <strong>Confirmação explícita:</strong> nenhuma criação ou sobrescrita remota no Google Drive ocorre sem
+            ação ou ativação explícita do usuário.
+          </li>
+        </ul>
+
+        <h2>3. Uso de dados e não compartilhamento</h2>
+        <ul>
+          <li>O NovelForge não vende, aluga, transfere nem compartilha dados ou textos dos usuários com terceiros.</li>
+          <li>O conteúdo dos seus manuscritos não é utilizado para publicidade, criação de perfis ou treinamento de modelos de inteligência artificial.</li>
+          <li>Dados básicos da conta Google (nome e e-mail) são exibidos apenas na interface local do aplicativo para indicar qual conta está conectada.</li>
+        </ul>
+
+        <div class="notice">
+          <h2 style="margin-top: 0">4. Conformidade com a Política de Dados do Usuário dos Serviços de API do Google</h2>
+          <p>
+            O uso e a transferência pelo <strong>NovelForge</strong> de informações recebidas das APIs do Google
+            cumprem rigorosamente a
+            <a
+              href="https://developers.google.com/terms/api-services-user-data-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Google API Services User Data Policy</a
+            >, incluindo os requisitos de Uso Limitado (<em>Limited Use requirements</em>).
+          </p>
+          <p style="margin-bottom: 0">
+            <em>
+              NovelForge's use and transfer to any other app of information received from Google APIs will adhere to the
+              Google API Services User Data Policy, including the Limited Use requirements.
+            </em>
+          </p>
+        </div>
+
+        <h2>5. Controle, exclusão de dados e revogação de acesso</h2>
+        <p>
+          Você tem controle total sobre os seus dados: pode excluir seus projetos localmente dentro do próprio
+          NovelForge e revogar o acesso do aplicativo à sua conta Google a qualquer momento em
+          <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer"
+            >myaccount.google.com/permissions</a
+          >.
+        </p>
+
+        <h2>6. Contato</h2>
+        <p>
+          Em caso de dúvidas sobre esta Política de Privacidade, entre em contato pelo e-mail:
+          <a href="mailto:joaovithormartins@gmail.com">joaovithormartins@gmail.com</a>.
+        </p>
+      </main>
+
+      <footer>
+        <span>© 2026 NovelForge</span>
+        <span>
+          <a href="./index.html">Início</a> ·
+          <a href="./termos.html">Termos de Serviço</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>

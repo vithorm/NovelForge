@@ -296,7 +296,7 @@ export async function listGoogleDriveDocuments(
   searchQuery = ''
 ): Promise<GoogleDriveDocItem[]> {
   const baseQuery =
-    `(mimeType='${GOOGLE_DOC_MIME}' or mimeType='${DOCX_MIME}') and trashed=false`;
+    `(mimeType='${GOOGLE_DOC_MIME}' or mimeType='${DOCX_MIME}') and trashed=false and 'me' in owners`;
   const cleanSearch = searchQuery.trim().replace(/'/g, "\\'");
   const q = cleanSearch ? `${baseQuery} and name contains '${cleanSearch}'` : baseQuery;
   const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=modifiedTime%20desc&pageSize=25&fields=files(id,name,mimeType,modifiedTime,webViewLink)`;
@@ -432,11 +432,42 @@ export async function createGoogleDocFromChapter(params: {
   };
 }
 
+function buildMultipartRelatedBody(
+  metadata: Record<string, unknown>,
+  mediaContentType: string,
+  mediaBytes: Uint8Array
+): { boundary: string; body: Uint8Array<ArrayBuffer> } {
+  const boundary = `novelforge_sync_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const encoder = new TextEncoder();
+  const part1 = encoder.encode(
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+      `--${boundary}\r\nContent-Type: ${mediaContentType}\r\n\r\n`
+  );
+  const part3 = encoder.encode(`\r\n--${boundary}--`);
+  const buffer = new ArrayBuffer(part1.length + mediaBytes.length + part3.length);
+  const body = new Uint8Array(buffer);
+  body.set(part1, 0);
+  body.set(mediaBytes, part1.length);
+  body.set(part3, part1.length + mediaBytes.length);
+  return { boundary, body };
+}
+
+function buildCleanGoogleDocsHtmlPayload(chapter: Chapter): Uint8Array {
+  const htmlBody = (chapter.contentHtml || '').trim() || `<p>${escapeHtml(chapter.contentText || '')}</p>`;
+  const fullHtml =
+    `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8" /><title>${escapeHtml(
+      chapter.title || 'Manuscrito'
+    )}</title></head><body>${htmlBody}</body></html>`;
+  return new TextEncoder().encode(fullHtml);
+}
+
 /**
- * Updates an existing Google Drive file (both native Google Docs AND .docx files) in-place
- * by uploading a faithful OOXML .docx binary via Drive Media Upload (`PATCH ...?uploadType=media`).
+ * Updates an existing Google Drive file (both native Google Docs AND .docx files) in-place:
+ * - For `.docx` files: uploads faithful OOXML `.docx` binary via `PATCH ...?uploadType=media`.
+ * - For native Google Docs (`application/vnd.google-apps.document`): uploads via `PATCH ...?uploadType=multipart`
+ *   converting the faithful OOXML `.docx` in-place (preserving file ID, headings, bold/italic/underline, fonts,
+ *   margins, images, headers/footers), with automatic UTF-8 HTML multipart fallback if DOCX conversion fails.
  * Uses strictly the non-sensitive `drive.file` scope (works on files created by NovelForge or selected via Google Picker).
- * Preserves headings, bold/italic/underline, fonts, sizes, margins, images, headers/footers, and file ID.
  */
 export async function updateExistingGoogleDocFromChapter(params: {
   accessToken: string;
@@ -447,42 +478,129 @@ export async function updateExistingGoogleDocFromChapter(params: {
   mimeType?: string;
 }): Promise<{ modifiedTime?: string; webViewLink?: string }> {
   const { accessToken, documentId, chapter } = params;
+  const isDocxTarget = params.mimeType === DOCX_MIME;
   const { project: resolvedProject, config: resolvedConfig } = buildFallbackExportContext(
     chapter,
     params.project,
     params.config
   );
 
-  const docxBuffer = await buildFaithfulDocxBuffer(resolvedProject, [chapter], resolvedConfig);
-  const patchUrl = `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(
-    documentId
-  )}?uploadType=media&fields=id,name,modifiedTime,webViewLink`;
+  if (isDocxTarget) {
+    const docxBuffer = await buildFaithfulDocxBuffer(resolvedProject, [chapter], resolvedConfig);
+    const patchUrl = `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(
+      documentId
+    )}?uploadType=media&fields=id,name,modifiedTime,webViewLink`;
 
-  const mediaRes = await fetch(patchUrl, {
+    const mediaRes = await fetch(patchUrl, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': DOCX_MIME,
+      },
+      body: new Uint8Array(docxBuffer),
+    });
+    throwIfAuthExpired(mediaRes);
+
+    if (!mediaRes.ok) {
+      const errText = await mediaRes.text().catch(() => '');
+      if (mediaRes.status === 403 || mediaRes.status === 404) {
+        throw new Error(
+          `Sem permissão para atualizar este arquivo no Google Drive (${mediaRes.status}). Selecione o arquivo novamente pelo botão "Escolher no Google Drive" para reautorizar o acesso.`
+        );
+      }
+      throw new Error(
+        `Não foi possível atualizar o arquivo .docx no Google Drive (${mediaRes.status})${
+          errText ? `: ${errText.slice(0, 140)}` : ''
+        }.`
+      );
+    }
+
+    const updated = (await mediaRes.json().catch(() => ({}))) as {
+      modifiedTime?: string;
+      webViewLink?: string;
+    };
+    return {
+      modifiedTime: updated.modifiedTime || new Date().toISOString(),
+      webViewLink: updated.webViewLink,
+    };
+  }
+
+  // Native Google Doc: use multipart/related upload so Google Drive reliably converts and updates in-place
+  const multipartUrl = `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(
+    documentId
+  )}?uploadType=multipart&fields=id,name,modifiedTime,webViewLink`;
+
+  let primaryError: string | null = null;
+  try {
+    const docxBuffer = await buildFaithfulDocxBuffer(resolvedProject, [chapter], resolvedConfig);
+    const { boundary, body } = buildMultipartRelatedBody({}, DOCX_MIME, new Uint8Array(docxBuffer));
+    const docxRes = await fetch(multipartUrl, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': `multipart/related; boundary=${boundary}`,
+      },
+      body,
+    });
+    throwIfAuthExpired(docxRes);
+
+    if (docxRes.ok) {
+      const updated = (await docxRes.json().catch(() => ({}))) as {
+        modifiedTime?: string;
+        webViewLink?: string;
+      };
+      return {
+        modifiedTime: updated.modifiedTime || new Date().toISOString(),
+        webViewLink: updated.webViewLink,
+      };
+    }
+
+    const errText = await docxRes.text().catch(() => '');
+    if (docxRes.status === 403 || docxRes.status === 404) {
+      throw new Error(
+        `Sem permissão para atualizar este Google Doc (${docxRes.status}). Selecione o arquivo novamente pelo botão "Escolher no Google Drive" para reautorizar o acesso.`
+      );
+    }
+    primaryError = `HTTP ${docxRes.status}${errText ? `: ${errText.slice(0, 120)}` : ''}`;
+  } catch (err) {
+    if (isGoogleDriveAuthExpiredError(err)) throw err;
+    const msg = (err as Error)?.message || '';
+    if (msg.includes('Sem permissão para atualizar')) throw err;
+    primaryError = msg || 'Falha na conversão DOCX';
+  }
+
+  // Automatic semantic HTML multipart fallback for native Google Docs
+  const htmlBytes = buildCleanGoogleDocsHtmlPayload(chapter);
+  const { boundary: htmlBoundary, body: htmlBody } = buildMultipartRelatedBody(
+    {},
+    'text/html; charset=UTF-8',
+    htmlBytes
+  );
+  const htmlRes = await fetch(multipartUrl, {
     method: 'PATCH',
     headers: {
       Authorization: `Bearer ${accessToken}`,
-      'Content-Type': DOCX_MIME,
+      'Content-Type': `multipart/related; boundary=${htmlBoundary}`,
     },
-    body: new Uint8Array(docxBuffer),
+    body: htmlBody,
   });
-  throwIfAuthExpired(mediaRes);
+  throwIfAuthExpired(htmlRes);
 
-  if (!mediaRes.ok) {
-    const errText = await mediaRes.text().catch(() => '');
-    if (mediaRes.status === 403 || mediaRes.status === 404) {
+  if (!htmlRes.ok) {
+    const errText = await htmlRes.text().catch(() => '');
+    if (htmlRes.status === 403 || htmlRes.status === 404) {
       throw new Error(
-        `Sem permissão para atualizar este arquivo no Google Drive (${mediaRes.status}). Selecione o arquivo novamente pelo botão "Escolher no Google Drive" para reautorizar o acesso.`
+        `Sem permissão para atualizar este Google Doc (${htmlRes.status}). Selecione o arquivo novamente pelo botão "Escolher no Google Drive" para reautorizar o acesso.`
       );
     }
     throw new Error(
-      `Não foi possível atualizar o arquivo no Google Drive (${mediaRes.status})${
-        errText ? `: ${errText.slice(0, 140)}` : ''
-      }.`
+      `Não foi possível atualizar o Google Doc no Google Drive (${htmlRes.status}${
+        primaryError ? `; DOCX: ${primaryError}` : ''
+      })${errText ? `: ${errText.slice(0, 120)}` : ''}.`
     );
   }
 
-  const updated = (await mediaRes.json().catch(() => ({}))) as {
+  const updated = (await htmlRes.json().catch(() => ({}))) as {
     modifiedTime?: string;
     webViewLink?: string;
   };
@@ -498,7 +616,7 @@ export async function listGoogleDriveProjectBackups(
   accessToken: string,
   searchQuery = ''
 ): Promise<GoogleDriveDocItem[]> {
-  const baseQuery = `name contains '${NF_BACKUP_SUFFIX}' and trashed=false`;
+  const baseQuery = `name contains '${NF_BACKUP_SUFFIX}' and trashed=false and 'me' in owners`;
   const cleanSearch = searchQuery.trim().replace(/'/g, "\\'");
   const q = cleanSearch ? `${baseQuery} and name contains '${cleanSearch}'` : baseQuery;
   const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=modifiedTime%20desc&pageSize=25&fields=files(id,name,mimeType,modifiedTime,webViewLink)`;

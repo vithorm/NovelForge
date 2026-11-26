@@ -31,6 +31,7 @@ interface GapiWindow extends Window {
       DocsView: new (viewId?: string) => {
         setIncludeFolders: (include: boolean) => unknown;
         setSelectFolderEnabled: (enabled: boolean) => unknown;
+        setOwnedByMe?: (ownedByMe: boolean) => unknown;
         setMimeTypes: (mimeTypes: string) => unknown;
         setQuery: (query: string) => unknown;
         setMode: (mode: string) => unknown;
@@ -171,10 +172,17 @@ export async function openGoogleDrivePicker(params: {
       builder.setTitle(title);
     }
 
+    if (mode !== 'all' && pickerApi.Feature?.NAV_HIDDEN) {
+      builder.enableFeature(pickerApi.Feature.NAV_HIDDEN);
+    }
+
     if (mode === 'documents' || mode === 'all') {
       const docsView = new pickerApi.DocsView(pickerApi.ViewId.DOCS);
       docsView.setIncludeFolders(true);
       docsView.setSelectFolderEnabled(false);
+      if (typeof docsView.setOwnedByMe === 'function') {
+        docsView.setOwnedByMe(true);
+      }
       docsView.setMimeTypes(`${GOOGLE_DOC_MIME},${DOCX_MIME}`);
       if (pickerApi.DocsViewMode?.LIST) {
         docsView.setMode(pickerApi.DocsViewMode.LIST);
@@ -186,6 +194,9 @@ export async function openGoogleDrivePicker(params: {
       const backupsView = new pickerApi.DocsView(pickerApi.ViewId.DOCS);
       backupsView.setIncludeFolders(true);
       backupsView.setSelectFolderEnabled(false);
+      if (typeof backupsView.setOwnedByMe === 'function') {
+        backupsView.setOwnedByMe(true);
+      }
       backupsView.setQuery('.nfbackup.json');
       if (pickerApi.DocsViewMode?.LIST) {
         backupsView.setMode(pickerApi.DocsViewMode.LIST);

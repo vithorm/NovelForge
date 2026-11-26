@@ -173,6 +173,7 @@ export default function App() {
   const [fontLoadVersion, setFontLoadVersion] = useState(0);
   const [cloudSyncState, setCloudSyncState] = useState<'idle' | 'syncing' | 'synced' | 'needs_auth' | 'error'>('idle');
   const [cloudSyncError, setCloudSyncError] = useState<string | null>(null);
+  const [lastCloudSyncAt, setLastCloudSyncAt] = useState<string | null>(null);
 
   // Mobile & Tablet Responsive Shell State
   const viewport = useViewportProfile();
@@ -196,6 +197,9 @@ export default function App() {
   const saveTimerRef = useRef<number | null>(null);
   const driveSyncTimerRef = useRef<number | null>(null);
   const pendingCloudSyncRef = useRef<{ chapterId: string; html: string; plainText: string } | null>(null);
+  const cloudSyncInFlightRef = useRef<boolean>(false);
+  const queuedCloudSyncRef = useRef<{ chapterId: string; html: string; plainText: string } | null>(null);
+  const flushSaveShortcutRef = useRef<() => void>(() => {});
   const bundleRef = useRef<ProjectBundle | null>(null);
   bundleRef.current = bundle;
   const settingsRef = useRef<NovelForgeSettings | null>(settings);
@@ -433,7 +437,10 @@ export default function App() {
   // Global keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'h' || e.key.toLowerCase() === 'f')) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        flushSaveShortcutRef.current();
+      } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'h' || e.key.toLowerCase() === 'f')) {
         e.preventDefault();
         setShowFindReplace(true);
       } else if (e.altKey && e.key === '1') {
@@ -765,6 +772,11 @@ export default function App() {
 
   const executeCloudAutoSave = useCallback(
     async (chapterId: string, html: string, plainText: string) => {
+      if (cloudSyncInFlightRef.current) {
+        queuedCloudSyncRef.current = { chapterId, html, plainText };
+        return;
+      }
+
       const currentBundle = bundleRef.current;
       if (!currentBundle) return;
       const targetChapter = currentBundle.chapters.find((c) => c.id === chapterId);
@@ -779,10 +791,11 @@ export default function App() {
       const token = await getGoogleAccessToken();
       if (!token) {
         setCloudSyncState('needs_auth');
-        setCloudSyncError('Sessão do Google não conectada — clique no ícone de nuvem para reconectar.');
+        setCloudSyncError('Sessão do Google não conectada — clique no botão Drive para reconectar.');
         return;
       }
 
+      cloudSyncInFlightRef.current = true;
       const projectId = currentBundle.project.id;
       const currentSettings = settingsRef.current;
       setCloudSyncState('syncing');
@@ -868,7 +881,14 @@ export default function App() {
             );
           }
         }
-        pendingCloudSyncRef.current = null;
+        if (
+          pendingCloudSyncRef.current &&
+          pendingCloudSyncRef.current.chapterId === chapterId &&
+          pendingCloudSyncRef.current.html === html
+        ) {
+          pendingCloudSyncRef.current = null;
+        }
+        setLastCloudSyncAt(new Date().toISOString());
         setCloudSyncState('synced');
         setCloudSyncError(null);
       } catch (err) {
@@ -879,6 +899,13 @@ export default function App() {
         } else {
           setCloudSyncState('error');
           setCloudSyncError((err as Error)?.message || 'Erro ao sincronizar com o Google Drive.');
+        }
+      } finally {
+        cloudSyncInFlightRef.current = false;
+        const nextQueued = queuedCloudSyncRef.current;
+        if (nextQueued) {
+          queuedCloudSyncRef.current = null;
+          void executeCloudAutoSave(nextQueued.chapterId, nextQueued.html, nextQueued.plainText);
         }
       }
     },
@@ -903,7 +930,7 @@ export default function App() {
       driveSyncTimerRef.current = window.setTimeout(() => {
         driveSyncTimerRef.current = null;
         void executeCloudAutoSave(chapterId, html, plainText);
-      }, 2200);
+      }, 1400);
     },
     [executeCloudAutoSave]
   );
@@ -989,6 +1016,21 @@ export default function App() {
     const plainText = editorRef.current.getPlainText();
     await persistChapterContent(chId, html, plainText);
   }, [persistChapterContent]);
+
+  flushSaveShortcutRef.current = () => {
+    const chId = activeChapterIdRef.current;
+    if (!chId || !editorRef.current) return;
+    const html = editorRef.current.getHtml();
+    const plainText = editorRef.current.getPlainText();
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    void persistChapterContent(chId, html, plainText).then(() => {
+      pendingCloudSyncRef.current = { chapterId: chId, html, plainText };
+      return flushPendingCloudSync();
+    });
+  };
 
   const handleReturnHome = useCallback(async () => {
     await flushPendingSave();
@@ -1333,6 +1375,9 @@ export default function App() {
       if (!bundle) return;
       const target = bundle.chapters.find((c) => c.id === chapterId);
       if (!target) return;
+      if (chapterId !== activeChapterIdRef.current) {
+        void flushPendingSave().then(() => flushPendingCloudSync());
+      }
       setActiveChapterId(chapterId);
       setCanonicalText(target.contentText || '');
       lastWordCountRef.current = target.wordCount ?? 0;
@@ -1343,7 +1388,7 @@ export default function App() {
         }, 120);
       }
     },
-    [bundle]
+    [bundle, flushPendingCloudSync, flushPendingSave]
   );
 
   const handleImportChapterIntoProject = useCallback(
@@ -1837,7 +1882,7 @@ export default function App() {
                         : 'Google Docs & Drive'
               }
               onClick={() => setShowGoogleDocs(true)}
-              className={`relative rounded p-1.5 hover:bg-[var(--nf-elevated)] hover:text-[var(--nf-text)] ${
+              className={`relative inline-flex items-center gap-1.5 rounded px-1.5 py-1 text-[11px] hover:bg-[var(--nf-elevated)] hover:text-[var(--nf-text)] ${
                 cloudSyncState === 'needs_auth'
                   ? 'text-amber-400'
                   : cloudSyncState === 'error'
@@ -1847,19 +1892,38 @@ export default function App() {
                       : 'nf-muted-text'
               }`}
             >
-              <Cloud className="h-3.5 w-3.5" />
-              {(bundle.project.driveSync?.autoSaveEnabled || activeChapter.documentModel?.driveAutoSave) && (
-                <span
-                  className={`absolute right-1 top-1 h-1.5 w-1.5 rounded-full ${
-                    cloudSyncState === 'needs_auth'
-                      ? 'bg-amber-400'
+              <Cloud className="h-3.5 w-3.5 shrink-0" />
+              {(bundle.project.driveSync?.autoSaveEnabled ||
+                activeChapter.documentModel?.driveAutoSave ||
+                cloudSyncState === 'error' ||
+                cloudSyncState === 'needs_auth') && (
+                <span className="hidden items-center gap-1 font-medium sm:inline-flex">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      cloudSyncState === 'needs_auth'
+                        ? 'bg-amber-400'
+                        : cloudSyncState === 'error'
+                          ? 'bg-rose-400'
+                          : cloudSyncState === 'syncing'
+                            ? 'animate-pulse bg-sky-400'
+                            : 'bg-emerald-400'
+                    }`}
+                  />
+                  <span>
+                    {cloudSyncState === 'needs_auth'
+                      ? 'Reconectar Drive'
                       : cloudSyncState === 'error'
-                        ? 'bg-rose-400'
+                        ? 'Erro Drive'
                         : cloudSyncState === 'syncing'
-                          ? 'animate-pulse bg-sky-400'
-                          : 'bg-emerald-400'
-                  }`}
-                />
+                          ? 'Salvando no Drive...'
+                          : cloudSyncState === 'synced' && lastCloudSyncAt
+                            ? `Drive ${new Date(lastCloudSyncAt).toLocaleTimeString('pt-BR', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}`
+                            : 'Drive ativo'}
+                  </span>
+                </span>
               )}
             </button>
 
@@ -3283,6 +3347,8 @@ export default function App() {
               void flushPendingCloudSync();
             }
           }}
+          cloudSyncState={cloudSyncState}
+          cloudSyncError={cloudSyncError}
           onClose={() => setShowGoogleDocs(false)}
         />
       )}

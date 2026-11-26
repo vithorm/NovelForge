@@ -711,11 +711,11 @@ export const PaginatedLayoutExtension = Extension.create({
         },
         view(editorView) {
           let rafId: number | null = null;
+          let debounceTimer: number | null = null;
           let lastSnapshotSig = '';
           let settlePasses = 0;
 
-          const scheduleMeasure = (isSettlePass = false) => {
-            if (!isSettlePass) settlePasses = 0;
+          const runMeasure = () => {
             if (rafId !== null) window.cancelAnimationFrame(rafId);
             rafId = window.requestAnimationFrame(() => {
               rafId = null;
@@ -743,7 +743,7 @@ export const PaginatedLayoutExtension = Extension.create({
                 );
                 if (settlePasses < 2) {
                   settlePasses++;
-                  scheduleMeasure(true);
+                  scheduleMeasure(true, 0);
                 }
               }
               if (snapSig !== lastSnapshotSig || spacersChanged) {
@@ -753,30 +753,47 @@ export const PaginatedLayoutExtension = Extension.create({
             });
           };
 
-          const onFontsLoaded = () => scheduleMeasure();
+          const scheduleMeasure = (isSettlePass = false, delayMs = 0) => {
+            if (!isSettlePass) settlePasses = 0;
+            if (debounceTimer !== null) {
+              window.clearTimeout(debounceTimer);
+              debounceTimer = null;
+            }
+            if (delayMs > 0) {
+              debounceTimer = window.setTimeout(() => {
+                debounceTimer = null;
+                runMeasure();
+              }, delayMs);
+            } else {
+              runMeasure();
+            }
+          };
+
+          const onFontsLoaded = () => scheduleMeasure(false, 40);
           window.addEventListener('nf-fonts-loaded', onFontsLoaded);
           if (typeof document !== 'undefined' && 'fonts' in document) {
             void document.fonts.ready.then(() => {
-              if (!editorView.isDestroyed) scheduleMeasure();
+              if (!editorView.isDestroyed) scheduleMeasure(false, 40);
             });
           }
 
-          scheduleMeasure();
+          scheduleMeasure(false, 0);
 
           return {
             update(view, prevState) {
               const prevCfg = paginatedLayoutPluginKey.getState(prevState)?.config;
               const curCfg = paginatedLayoutPluginKey.getState(view.state)?.config;
-              if (
-                view.state.doc !== prevState.doc ||
-                view.state.selection !== prevState.selection ||
-                prevCfg !== curCfg
-              ) {
-                scheduleMeasure();
+              if (prevCfg !== curCfg) {
+                scheduleMeasure(false, 0);
+              } else if (view.state.doc !== prevState.doc) {
+                scheduleMeasure(false, 90);
+              } else if (view.state.selection !== prevState.selection) {
+                scheduleMeasure(false, 140);
               }
             },
             destroy() {
               window.removeEventListener('nf-fonts-loaded', onFontsLoaded);
+              if (debounceTimer !== null) window.clearTimeout(debounceTimer);
               if (rafId !== null) window.cancelAnimationFrame(rafId);
             },
           };

@@ -490,13 +490,24 @@ export const ProjectHome: React.FC<ProjectHomeProps> = ({
         <div className="flex flex-col justify-between gap-5 border-b nf-border pb-6 sm:pb-8 md:flex-row md:items-end">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="nf-accent-text text-xs font-medium tracking-wide">
-                Estúdio Editorial Literário
-              </p>
-              <h1 className="mt-1.5 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-                NovelForge
-              </h1>
-              <p className="nf-muted-text mt-2 max-w-2xl text-sm leading-relaxed">
+              <div className="flex items-center gap-3.5">
+                <img
+                  src="/logo-novelforge.png"
+                  alt="NovelForge"
+                  width={48}
+                  height={48}
+                  className="h-11 w-11 shrink-0 rounded-xl border nf-border object-cover shadow-sm sm:h-12 sm:w-12"
+                />
+                <div>
+                  <p className="nf-accent-text text-xs font-medium tracking-wide">
+                    Estúdio Editorial Literário
+                  </p>
+                  <h1 className="mt-0.5 font-display text-3xl font-bold leading-none tracking-tight sm:text-4xl">
+                    NovelForge
+                  </h1>
+                </div>
+              </div>
+              <p className="nf-muted-text mt-3 max-w-2xl text-sm leading-relaxed">
                 Ambiente dedicado para romances, novelas e contos em português. Edição paginada direta, controle real de
                 ortografia, repetições, vícios de escrita, fichas de mundo e exportação editorial sem distrações.
               </p>
@@ -1092,6 +1103,32 @@ export const ProjectHome: React.FC<ProjectHomeProps> = ({
                   </span>
                 </span>
               </label>
+
+              {pendingImport.documentModel?.driveDocId && (
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2.5">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(pendingImport.documentModel.driveAutoSave)}
+                    onChange={(e) =>
+                      setPendingImport({
+                        ...pendingImport,
+                        documentModel: {
+                          ...pendingImport.documentModel!,
+                          driveAutoSave: e.target.checked,
+                        },
+                      })
+                    }
+                  />
+                  <span>
+                    <span className="font-medium text-sky-200">
+                      Atualizar automaticamente no Google Drive ao editar
+                    </span>
+                    <span className="nf-muted-text block text-[10px]">
+                      Envia suas alterações automaticamente para "{pendingImport.documentModel.driveDocName || pendingImport.title}" no seu Google Drive.
+                    </span>
+                  </span>
+                </label>
+              )}
             </div>
 
             <div className="nf-border flex items-center justify-end gap-2 border-t px-6 py-3.5">

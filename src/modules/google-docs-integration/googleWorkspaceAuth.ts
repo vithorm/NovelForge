@@ -199,8 +199,8 @@ export async function signInGoogleWorkspace(): Promise<{ user: User; accessToken
       const projectId = firebaseConfig.projectId || 'Firebase';
       throw new Error(
         isLocal
-          ? `O domínio local "${origin}" não foi aceito pelo Firebase Authentication (projeto ${projectId}). No app desktop Windows (.exe), o servidor embutido usa http://localhost (autorizado por padrão). Verifique se "localhost" está listado em Firebase Console > Authentication > Settings > Authorized domains.`
-          : `Domínio "${origin}" não autorizado no Firebase Authentication (projeto ${projectId}). O NovelForge não usa banco de dados na nuvem — o Firebase apenas intermedia o login OAuth do Google Drive. No app desktop Windows (.exe), o acesso ocorre via http://localhost (já autorizado por padrão). Para usar nesta prévia web, adicione "${origin}" em Firebase Console > Authentication > Settings > Authorized domains.`
+          ? `O domínio local "${origin}" ainda não está liberado no Firebase Authentication (projeto ${projectId}). Para ativar o login no app desktop Windows (.exe), abra https://console.firebase.google.com/project/${projectId}/authentication/settings → Domínios autorizados (Authorized domains) → Adicionar domínio → digite "localhost" e salve. Essa liberação é feita uma única vez e passa a valer para todos os usuários do app desktop.`
+          : `Domínio "${origin}" não autorizado no Firebase Authentication (projeto ${projectId}). Adicione "${origin}" em https://console.firebase.google.com/project/${projectId}/authentication/settings → Authorized domains.`
       );
     }
     if (code === 'auth/popup-blocked') {

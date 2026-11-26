@@ -4907,9 +4907,10 @@ describe('NovelForge Mobile (Suite 43 — Versão Android Capacitor Offline, Mig
     }
   });
 
-  it('44.1 Google Drive: atualização in-place envia pacote OOXML .docx fiel via PATCH uploadType=media para Google Docs e arquivos .docx', async () => {
+  it('44.1 Google Drive: atualização in-place envia .docx via PATCH media para DOCX e PATCH multipart (com fallback HTML) para Google Docs nativos', async () => {
     const originalFetch = globalThis.fetch;
     const calls: Array<{ url: string; method?: string; contentType?: string; bodyBytes: Uint8Array }> = [];
+    let failNextMultipartDocx = false;
 
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
@@ -4926,6 +4927,10 @@ describe('NovelForge Mobile (Suite 43 — Versão Android Capacitor Offline, Mig
         contentType: headers.get('Content-Type') || undefined,
         bodyBytes,
       });
+      if (failNextMultipartDocx) {
+        failNextMultipartDocx = false;
+        return new Response('Conversion failed', { status: 400 });
+      }
       return new Response(
         JSON.stringify({
           id: 'drive-file-123',
@@ -4952,7 +4957,7 @@ describe('NovelForge Mobile (Suite 43 — Versão Android Capacitor Offline, Mig
         updatedAt: nowIso,
       };
 
-      // 1. Atualização de arquivo .docx existente no Drive
+      // 1. Atualização de arquivo .docx existente no Drive (uploadType=media)
       const resDocx = await updateExistingGoogleDocFromChapter({
         accessToken: 'test-token',
         documentId: 'drive-file-123',
@@ -4964,14 +4969,13 @@ describe('NovelForge Mobile (Suite 43 — Versão Android Capacitor Offline, Mig
       assert.equal(calls[0].method, 'PATCH');
       assert.ok(calls[0].url.includes('/upload/drive/v3/files/drive-file-123?uploadType=media'));
       assert.equal(calls[0].contentType, DOCX_MIME);
-      // Verifica assinatura ZIP PK\x03\x04 e conteúdo real do DOCX enviado
       assert.equal(calls[0].bodyBytes[0], 0x50);
       assert.equal(calls[0].bodyBytes[1], 0x4b);
       const parsedSent = await parseDocxPackage(calls[0].bodyBytes, 'Livro.docx');
       assert.ok(parsedSent.html.includes('tempestade'), 'DOCX enviado ao Drive deve preservar texto');
       assert.ok(parsedSent.html.includes('<strong>') || parsedSent.html.includes('<b>'), 'DOCX enviado ao Drive deve preservar negrito');
 
-      // 2. Atualização de Google Doc nativo também usa upload OOXML fiel (sem destruir formatação)
+      // 2. Atualização de Google Doc nativo usa PATCH uploadType=multipart (conversão DOCX in-place)
       const resGdoc = await updateExistingGoogleDocFromChapter({
         accessToken: 'test-token',
         documentId: 'gdoc-file-456',
@@ -4981,8 +4985,24 @@ describe('NovelForge Mobile (Suite 43 — Versão Android Capacitor Offline, Mig
       assert.ok(resGdoc.modifiedTime);
       assert.equal(calls.length, 2);
       assert.equal(calls[1].method, 'PATCH');
-      assert.ok(calls[1].url.includes('/upload/drive/v3/files/gdoc-file-456?uploadType=media'));
-      assert.equal(calls[1].contentType, DOCX_MIME);
+      assert.ok(calls[1].url.includes('/upload/drive/v3/files/gdoc-file-456?uploadType=multipart'));
+      assert.ok(calls[1].contentType?.startsWith('multipart/related; boundary='));
+      const multipartHeader = new TextDecoder().decode(calls[1].bodyBytes.slice(0, 300));
+      assert.ok(multipartHeader.includes(DOCX_MIME), 'Multipart nativo deve enviar parte DOCX para conversão fiel');
+
+      // 3. Fallback automático para HTML UTF-8 se conversão DOCX falhar em Google Doc nativo
+      failNextMultipartDocx = true;
+      const resFallback = await updateExistingGoogleDocFromChapter({
+        accessToken: 'test-token',
+        documentId: 'gdoc-file-789',
+        chapter,
+        mimeType: GOOGLE_DOC_MIME,
+      });
+      assert.ok(resFallback.modifiedTime);
+      assert.equal(calls.length, 4);
+      const fallbackBody = new TextDecoder().decode(calls[3].bodyBytes);
+      assert.ok(fallbackBody.includes('text/html; charset=UTF-8'), 'Fallback deve enviar HTML UTF-8');
+      assert.ok(fallbackBody.includes('tempestade'), 'Fallback HTML deve conter o texto do capítulo');
     } finally {
       globalThis.fetch = originalFetch;
     }
@@ -5056,6 +5076,7 @@ describe('NovelForge Mobile (Suite 43 — Versão Android Capacitor Offline, Mig
       'utf8'
     );
     assert.equal(helperSrc.includes('docs.googleapis.com'), false, 'Não deve chamar docs.googleapis.com após remover escopo documents');
+    assert.ok(helperSrc.includes("'me' in owners"), 'Listagens do Google Drive devem exibir apenas arquivos de propriedade do usuário');
 
     const pickerSrc = fs.readFileSync(
       path.resolve('src/modules/google-docs-integration/googlePicker.ts'),
@@ -5063,6 +5084,7 @@ describe('NovelForge Mobile (Suite 43 — Versão Android Capacitor Offline, Mig
     );
     assert.ok(pickerSrc.includes('PickerBuilder'), 'Google Picker deve usar PickerBuilder');
     assert.ok(pickerSrc.includes('setAppId'), 'Google Picker deve passar setAppId(projectNumber) para desbloquear drive.file');
+    assert.ok(pickerSrc.includes('setOwnedByMe(true)'), 'Google Picker deve filtrar apenas arquivos do próprio usuário');
     assert.ok(pickerSrc.includes('ancestorOrigins'), 'Google Picker deve resolver origin compatível com iframe e localhost');
     assert.equal(pickerSrc.includes('setDeveloperKey'), false, 'Google Picker não deve usar developer key');
 
@@ -5073,6 +5095,13 @@ describe('NovelForge Mobile (Suite 43 — Versão Android Capacitor Offline, Mig
     const homeSrc = fs.readFileSync(path.resolve('src/modules/projects/ProjectHome.tsx'), 'utf8');
     assert.ok(modalSrc.includes('openGoogleDrivePicker'), 'GoogleDocsModal deve abrir o Google Picker');
     assert.ok(homeSrc.includes('openGoogleDrivePicker'), 'ProjectHome deve abrir o Google Picker');
+
+    const exporterSrc = fs.readFileSync(
+      path.resolve('src/modules/docx-export/ooxmlExporter.ts'),
+      'utf8'
+    );
+    assert.ok(exporterSrc.includes('Packer.toArrayBuffer'), 'Exportador DOCX deve usar Packer.toArrayBuffer (compatível com Browser/Electron/Android/Node)');
+    assert.equal(exporterSrc.includes('Packer.toBuffer'), false, 'Exportador DOCX não deve usar Packer.toBuffer (falha no navegador/Electron com nodebuffer is not supported)');
 
     const electronMainSrc = fs.readFileSync(path.resolve('electron/main.ts'), 'utf8');
     assert.ok(electronMainSrc.includes('accounts.google.com'), 'Electron deve permitir popup OAuth do Google');

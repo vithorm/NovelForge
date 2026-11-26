@@ -1373,8 +1373,8 @@ export async function buildFaithfulDocxBuffer(
     sections: sectionBuckets.map((b) => toDocxSection(b.config, b.children)),
   });
 
-  const buffer = await Packer.toBuffer(doc);
-  return new Uint8Array(buffer);
+  const arrayBuffer = await Packer.toArrayBuffer(doc);
+  return new Uint8Array(arrayBuffer);
 }
 
 export async function exportFaithfulDocxBlob(

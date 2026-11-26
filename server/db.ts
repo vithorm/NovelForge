@@ -115,6 +115,66 @@ export function syncProjectToStorageFolder(
   return { syncedPath: targetDir, filesWritten, syncedAt };
 }
 
+const pendingFolderSyncTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+export function scheduleSyncProjectToStorageFolder(db: Database, projectId: string, delayMs = 4500): void {
+  const prev = pendingFolderSyncTimers.get(projectId);
+  if (prev) clearTimeout(prev);
+  const timer = setTimeout(() => {
+    pendingFolderSyncTimers.delete(projectId);
+    void (async () => {
+      try {
+        const bundle = getProjectBundle(db, projectId);
+        if (!bundle) return;
+        const targetDir = resolveSafeProjectStorageDir(bundle.project.storagePath, bundle.project.name, bundle.project.id);
+        const chaptersDir = path.join(targetDir, 'chapters');
+        await fs.promises.mkdir(targetDir, { recursive: true });
+        await fs.promises.mkdir(chaptersDir, { recursive: true });
+        const syncedAt = new Date().toISOString();
+        const storyManifest = {
+          version: 2,
+          syncedAt,
+          project: bundle.project,
+          volumes: bundle.volumes,
+          chapters: bundle.chapters.map((c) => ({
+            id: c.id,
+            volumeId: c.volumeId,
+            title: c.title,
+            wordCount: c.wordCount,
+            sortOrder: c.sortOrder,
+            updatedAt: c.updatedAt,
+          })),
+          characters: bundle.characters,
+          worldbuilding: bundle.worldbuilding,
+          timeline: bundle.timeline,
+          notes: bundle.notes,
+          bookmarks: bundle.bookmarks,
+          habits: bundle.habits,
+          namedEntities: bundle.namedEntities,
+          productivity: bundle.productivity,
+        };
+        await fs.promises.writeFile(
+          path.join(targetDir, 'story.json'),
+          JSON.stringify(storyManifest, null, 2),
+          'utf-8'
+        );
+        for (let idx = 0; idx < bundle.chapters.length; idx++) {
+          const ch = bundle.chapters[idx];
+          const num = String(idx + 1).padStart(2, '0');
+          const slug = slugifyStoryName(ch.title);
+          const base = `${num}-${slug}`;
+          await fs.promises.writeFile(path.join(chaptersDir, `${base}.html`), ch.contentHtml || '', 'utf-8');
+          await fs.promises.writeFile(path.join(chaptersDir, `${base}.txt`), ch.contentText || '', 'utf-8');
+        }
+      } catch {
+        // non-fatal background folder sync error
+      }
+    })();
+  }, delayMs);
+  if (typeof timer.unref === 'function') timer.unref();
+  pendingFolderSyncTimers.set(projectId, timer);
+}
+
 function getDbPath(): string {
   return path.join(getDataDir(), 'novelforge.sqlite');
 }
@@ -166,14 +226,60 @@ function ensureDir(dir: string): void {
   }
 }
 
+let asyncPersistInFlight = false;
+let asyncPersistQueued = false;
+
 export function persistDbToDisk(db: Database): void {
   const dataDir = getDataDir();
   const dbPath = getDbPath();
   ensureDir(dataDir);
   const binary = db.export();
-  const tmpPath = `${dbPath}.tmp`;
+  const tmpPath = `${dbPath}.${process.pid}.${Date.now()}.tmp`;
   fs.writeFileSync(tmpPath, Buffer.from(binary));
-  fs.renameSync(tmpPath, dbPath);
+  try {
+    fs.renameSync(tmpPath, dbPath);
+  } catch {
+    // Windows Defender / Indexer can briefly hold a handle during renameSync (EPERM/EBUSY)
+    try {
+      fs.copyFileSync(tmpPath, dbPath);
+    } finally {
+      try {
+        fs.unlinkSync(tmpPath);
+      } catch {
+        // ignore temp cleanup failure
+      }
+    }
+  }
+}
+
+export async function persistDbToDiskAsync(db: Database): Promise<void> {
+  if (asyncPersistInFlight) {
+    asyncPersistQueued = true;
+    return;
+  }
+  asyncPersistInFlight = true;
+  try {
+    do {
+      asyncPersistQueued = false;
+      const dataDir = getDataDir();
+      const dbPath = getDbPath();
+      await fs.promises.mkdir(dataDir, { recursive: true });
+      const binary = db.export();
+      const tmpPath = `${dbPath}.${process.pid}.${Date.now()}.tmp`;
+      await fs.promises.writeFile(tmpPath, Buffer.from(binary));
+      try {
+        await fs.promises.rename(tmpPath, dbPath);
+      } catch {
+        try {
+          await fs.promises.copyFile(tmpPath, dbPath);
+        } finally {
+          await fs.promises.unlink(tmpPath).catch(() => {});
+        }
+      }
+    } while (asyncPersistQueued);
+  } finally {
+    asyncPersistInFlight = false;
+  }
 }
 
 export async function getDb(): Promise<Database> {

@@ -885,7 +885,7 @@ export const NovelEditor = React.forwardRef<NovelEditorHandle, NovelEditorProps>
         },
       });
       editor.view.dispatch(tr.setMeta('addToHistory', false));
-    }, [editor, activeSections, chapter.documentModel, chapter.title, bookTitle, scale]);
+    }, [editor, activeSections, chapter.documentModel?.footnotes, chapter.title, bookTitle, scale]);
 
     // Emit merged text page ranges whenever visual layout pagination settles
     useEffect(() => {

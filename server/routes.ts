@@ -15,10 +15,12 @@ import {
   getStyles,
   importProjectBundle,
   persistDbToDisk,
+  persistDbToDiskAsync,
   queryAll,
   resolveSafeProjectStorageDir,
   runSql,
   saveSettings,
+  scheduleSyncProjectToStorageFolder,
   stripHtml,
   syncProjectToStorageFolder,
 } from './db.js';
@@ -520,9 +522,9 @@ export function createApiRouter(): express.Router {
       ]);
     }
     db.run('UPDATE projects SET updated_at = ? WHERE id = ?', [now, existing[0].project_id]);
-    persistDbToDisk(db);
+    await persistDbToDiskAsync(db);
     try {
-      syncProjectToStorageFolder(db, existing[0].project_id);
+      scheduleSyncProjectToStorageFolder(db, existing[0].project_id);
     } catch {
       // keep chapter save resilient if custom directory is unavailable
     }

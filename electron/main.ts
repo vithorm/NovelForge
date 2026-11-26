@@ -62,10 +62,17 @@ interface ElectronModule {
   shell: {
     openExternal(url: string): Promise<void>;
   };
+  session?: {
+    defaultSession?: {
+      setUserAgent?: (ua: string) => void;
+    };
+  };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron') as ElectronModule;
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell, session } = require('electron') as ElectronModule;
+
+const PREFERRED_DESKTOP_PORT = 45721;
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024; // 50 MB guard for desktop IPC buffers
 const ALLOWED_OPEN_EXTENSIONS = new Set(['docx', 'odt', 'rtf', 'txt', 'md', 'html', 'htm', 'json', 'nfbackup']);
@@ -145,12 +152,21 @@ async function ensureEmbeddedServer(): Promise<string> {
   }>;
 
   const serverModule = await dynamicImport(pathToFileURL(compiledServerPath).href);
-  serverHandle = await serverModule.startNovelForgeServer({
-    port: 0,
-    host: 'localhost',
-    distDir,
-    dataDir,
-  });
+  try {
+    serverHandle = await serverModule.startNovelForgeServer({
+      port: PREFERRED_DESKTOP_PORT,
+      host: 'localhost',
+      distDir,
+      dataDir,
+    });
+  } catch {
+    serverHandle = await serverModule.startNovelForgeServer({
+      port: 0,
+      host: 'localhost',
+      distDir,
+      dataDir,
+    });
+  }
   serverOrigin = `http://localhost:${serverHandle.port}`;
   return serverOrigin;
 }
@@ -179,6 +195,8 @@ function isAllowedOAuthPopupUrl(urlStr: string): boolean {
       host === 'myaccount.google.com' ||
       host === 'consent.google.com' ||
       host === 'apis.google.com' ||
+      host === 'content.googleapis.com' ||
+      host === 'www.googleapis.com' ||
       ((host === 'docs.google.com' || host === 'drive.google.com') &&
         parsed.pathname.startsWith('/picker')) ||
       host.endsWith('.firebaseapp.com') ||
@@ -209,6 +227,7 @@ function createWindow(targetUrl: string): void {
   if (typeof app.userAgentFallback === 'string') {
     app.userAgentFallback = cleanUserAgent;
   }
+  session?.defaultSession?.setUserAgent?.(cleanUserAgent);
   Menu.setApplicationMenu(null);
   mainWindow = new BrowserWindow({
     width: 1440,

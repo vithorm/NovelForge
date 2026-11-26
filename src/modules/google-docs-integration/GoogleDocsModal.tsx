@@ -72,6 +72,8 @@ interface GoogleDocsModalProps {
   onUpdateProjectDriveSync?: (driveSync: ProjectDriveSync | null) => Promise<void>;
   onGetProjectBundleForDrive?: () => Promise<Record<string, any> | null>;
   onAuthReconnected?: () => void;
+  cloudSyncState?: 'idle' | 'syncing' | 'synced' | 'needs_auth' | 'error';
+  cloudSyncError?: string | null;
   onClose: () => void;
 }
 
@@ -92,6 +94,8 @@ export const GoogleDocsModal: React.FC<GoogleDocsModalProps> = ({
   onUpdateProjectDriveSync,
   onGetProjectBundleForDrive,
   onAuthReconnected,
+  cloudSyncState,
+  cloudSyncError,
   onClose,
 }) => {
   const [needsAuth, setNeedsAuth] = useState(true);
@@ -502,6 +506,20 @@ export const GoogleDocsModal: React.FC<GoogleDocsModalProps> = ({
             <ShieldCheck className="nf-accent-text mt-0.5 h-4 w-4 shrink-0" />
             <span>{GOOGLE_WORKSPACE_SYNC_NOTE}</span>
           </div>
+
+          {(cloudSyncState === 'error' || cloudSyncState === 'needs_auth') && cloudSyncError && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-400/50 bg-amber-950/40 p-3 text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+              <div>
+                <div className="font-semibold">
+                  {cloudSyncState === 'needs_auth'
+                    ? 'Sincronização automática aguardando reconexão'
+                    : 'Falha na última sincronização automática com o Google Drive'}
+                </div>
+                <p className="mt-0.5 text-[11px]">{cloudSyncError}</p>
+              </div>
+            </div>
+          )}
 
           <details className="nf-surface-alt nf-border rounded-lg border px-3 py-2">
             <summary className="flex cursor-pointer items-center gap-2 font-medium text-[11px] select-none">

@@ -1,0 +1,961 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   NovelForge Theme System — Grafite Editorial (Default Dark UI)
+   ========================================================================== */
+
+:root,
+[data-nf-theme="graphite"] {
+  --nf-bg: #111317;
+  --nf-bg-secondary: #161A20;
+  --nf-surface: #1B2028;
+  --nf-surface-alt: #161A20;
+  --nf-elevated: #242B35;
+  --nf-modal-bg: #1B2028;
+  --nf-accent: #477DAA;
+  --nf-accent-hover: #5D91BC;
+  --nf-accent-soft: rgba(71, 125, 170, 0.16);
+  --nf-cyan: #78B5C8;
+  --nf-text: #E8EDF3;
+  --nf-muted: #A2ACB9;
+  --nf-border: #303844;
+  --nf-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --nf-sheet-shadow: 0 4px 20px rgba(0, 0, 0, 0.38), 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+[data-nf-theme="liquid_glass"] {
+  --nf-bg: #0c121b;
+  --nf-bg-secondary: #111926;
+  --nf-surface: #162030;
+  --nf-surface-alt: #121a28;
+  --nf-elevated: #1e2c40;
+  --nf-modal-bg: #162131;
+  --nf-accent: #4c86b8;
+  --nf-accent-hover: #629bcc;
+  --nf-accent-soft: rgba(76, 134, 184, 0.18);
+  --nf-cyan: #7cc0d8;
+  --nf-text: #e8eef5;
+  --nf-muted: #98a8bc;
+  --nf-border: #2a394e;
+  --nf-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+  --nf-sheet-shadow: 0 6px 24px rgba(0, 0, 0, 0.44);
+}
+
+[data-nf-theme="midnight_blue"] {
+  --nf-bg: #0b1120;
+  --nf-bg-secondary: #10192d;
+  --nf-surface: #15213a;
+  --nf-surface-alt: #111b30;
+  --nf-elevated: #1c2c4c;
+  --nf-modal-bg: #15223b;
+  --nf-accent: #4d83b5;
+  --nf-accent-hover: #6297c7;
+  --nf-accent-soft: rgba(77, 131, 181, 0.18);
+  --nf-cyan: #7bb4cc;
+  --nf-text: #e7eef7;
+  --nf-muted: #96a7be;
+  --nf-border: #283856;
+  --nf-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+  --nf-sheet-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+[data-nf-theme="deep_ocean"] {
+  --nf-bg: #0c1519;
+  --nf-bg-secondary: #111e24;
+  --nf-surface: #16262d;
+  --nf-surface-alt: #121f25;
+  --nf-elevated: #1e323b;
+  --nf-modal-bg: #16262e;
+  --nf-accent: #46849c;
+  --nf-accent-hover: #5b99b0;
+  --nf-accent-soft: rgba(70, 132, 156, 0.18);
+  --nf-cyan: #78b9c6;
+  --nf-text: #e6f0f2;
+  --nf-muted: #96acb3;
+  --nf-border: #293e47;
+  --nf-shadow: 0 14px 34px rgba(0, 0, 0, 0.46);
+  --nf-sheet-shadow: 0 6px 22px rgba(0, 0, 0, 0.42);
+}
+
+[data-nf-theme="arctic_blue"] {
+  --nf-bg: #eef2f6;
+  --nf-bg-secondary: #f4f7fa;
+  --nf-surface: #ffffff;
+  --nf-surface-alt: #f3f6f9;
+  --nf-elevated: #e8eef4;
+  --nf-modal-bg: #ffffff;
+  --nf-accent: #366a96;
+  --nf-accent-hover: #477DAA;
+  --nf-accent-soft: rgba(54, 106, 150, 0.12);
+  --nf-cyan: #4d8aa0;
+  --nf-text: #161d26;
+  --nf-muted: #5b6776;
+  --nf-border: #d2dbe4;
+  --nf-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+  --nf-sheet-shadow: 0 3px 16px rgba(15, 23, 42, 0.11), 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+[data-nf-theme="obsidian_amber"] {
+  --nf-bg: #121110;
+  --nf-bg-secondary: #181614;
+  --nf-surface: #1f1c19;
+  --nf-surface-alt: #191714;
+  --nf-elevated: #2a2520;
+  --nf-modal-bg: #201d19;
+  --nf-accent: #b8823c;
+  --nf-accent-hover: #cc954d;
+  --nf-accent-soft: rgba(184, 130, 60, 0.18);
+  --nf-cyan: #d9a966;
+  --nf-text: #f0ebe3;
+  --nf-muted: #aba194;
+  --nf-border: #3a342c;
+  --nf-shadow: 0 12px 32px rgba(0, 0, 0, 0.46);
+  --nf-sheet-shadow: 0 4px 20px rgba(0, 0, 0, 0.42);
+}
+
+[data-nf-theme="forest_ink"] {
+  --nf-bg: #0f1412;
+  --nf-bg-secondary: #141b18;
+  --nf-surface: #19221e;
+  --nf-surface-alt: #141c18;
+  --nf-elevated: #222e28;
+  --nf-modal-bg: #1a241f;
+  --nf-accent: #4c8c6e;
+  --nf-accent-hover: #5ea383;
+  --nf-accent-soft: rgba(76, 140, 110, 0.18);
+  --nf-cyan: #7ec2a2;
+  --nf-text: #e8f0ec;
+  --nf-muted: #98aba2;
+  --nf-border: #2c3b34;
+  --nf-shadow: 0 12px 32px rgba(0, 0, 0, 0.44);
+  --nf-sheet-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+[data-nf-theme="burgundy_velvet"] {
+  --nf-bg: #151013;
+  --nf-bg-secondary: #1c1519;
+  --nf-surface: #231a1f;
+  --nf-surface-alt: #1c1419;
+  --nf-elevated: #2f232a;
+  --nf-modal-bg: #241b20;
+  --nf-accent: #9e4b62;
+  --nf-accent-hover: #b45d75;
+  --nf-accent-soft: rgba(158, 75, 98, 0.18);
+  --nf-cyan: #d28a9d;
+  --nf-text: #f2eaed;
+  --nf-muted: #b09ca4;
+  --nf-border: #3d2e36;
+  --nf-shadow: 0 12px 32px rgba(0, 0, 0, 0.46);
+  --nf-sheet-shadow: 0 4px 20px rgba(0, 0, 0, 0.42);
+}
+
+[data-nf-theme="plum_nocturne"] {
+  --nf-bg: #131118;
+  --nf-bg-secondary: #191620;
+  --nf-surface: #201c29;
+  --nf-surface-alt: #191622;
+  --nf-elevated: #2b2638;
+  --nf-modal-bg: #211d2b;
+  --nf-accent: #7f62a8;
+  --nf-accent-hover: #9477bd;
+  --nf-accent-soft: rgba(127, 98, 168, 0.18);
+  --nf-cyan: #b39ad4;
+  --nf-text: #edeaf4;
+  --nf-muted: #a59db5;
+  --nf-border: #373147;
+  --nf-shadow: 0 12px 32px rgba(0, 0, 0, 0.46);
+  --nf-sheet-shadow: 0 4px 20px rgba(0, 0, 0, 0.42);
+}
+
+[data-nf-theme="sepia_studio"] {
+  --nf-bg: #1b1713;
+  --nf-bg-secondary: #221d18;
+  --nf-surface: #29231d;
+  --nf-surface-alt: #211c17;
+  --nf-elevated: #352e26;
+  --nf-modal-bg: #2b241e;
+  --nf-accent: #a67856;
+  --nf-accent-hover: #ba8b68;
+  --nf-accent-soft: rgba(166, 120, 86, 0.2);
+  --nf-cyan: #cfa27e;
+  --nf-text: #f2eadf;
+  --nf-muted: #b5a695;
+  --nf-border: #443a30;
+  --nf-shadow: 0 12px 32px rgba(0, 0, 0, 0.44);
+  --nf-sheet-shadow: 0 4px 20px rgba(0, 0, 0, 0.38);
+}
+
+[data-nf-theme="monochrome_noir"] {
+  --nf-bg: #0e0e0f;
+  --nf-bg-secondary: #151517;
+  --nf-surface: #1b1b1e;
+  --nf-surface-alt: #151518;
+  --nf-elevated: #26262a;
+  --nf-modal-bg: #1d1d20;
+  --nf-accent: #82868f;
+  --nf-accent-hover: #999da6;
+  --nf-accent-soft: rgba(130, 134, 143, 0.18);
+  --nf-cyan: #c4c7ce;
+  --nf-text: #efefef;
+  --nf-muted: #9a9ca3;
+  --nf-border: #313136;
+  --nf-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --nf-sheet-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+[data-nf-theme="warm_parchment"] {
+  --nf-bg: #ebe5d8;
+  --nf-bg-secondary: #f3eee3;
+  --nf-surface: #faf7f0;
+  --nf-surface-alt: #f2ece0;
+  --nf-elevated: #e5ddd0;
+  --nf-modal-bg: #fbf8f2;
+  --nf-accent: #8c5a3c;
+  --nf-accent-hover: #a16b4a;
+  --nf-accent-soft: rgba(140, 90, 60, 0.14);
+  --nf-cyan: #7a4d32;
+  --nf-text: #241e18;
+  --nf-muted: #695e52;
+  --nf-border: #d5cbb9;
+  --nf-shadow: 0 10px 28px rgba(36, 30, 24, 0.12);
+  --nf-sheet-shadow: 0 3px 16px rgba(36, 30, 24, 0.12), 0 1px 3px rgba(36, 30, 24, 0.06);
+}
+
+/* ==========================================================================
+   Independent Document Sheet Appearance (White Paper by Default)
+   ========================================================================== */
+
+:root,
+[data-nf-page="white"] {
+  --nf-page-bg: #ffffff;
+  --nf-page-text: #181b20;
+  --nf-page-ink: #181b20;
+  --nf-page-border: #d8dee6;
+}
+
+[data-nf-page="cream"] {
+  --nf-page-bg: #f8f4ea;
+  --nf-page-text: #221f1a;
+  --nf-page-ink: #221f1a;
+  --nf-page-border: #dfd6c3;
+}
+
+[data-nf-page="light_gray"] {
+  --nf-page-bg: #f1f3f6;
+  --nf-page-text: #1b2028;
+  --nf-page-ink: #1b2028;
+  --nf-page-border: #cfd6df;
+}
+
+[data-nf-page="dark"] {
+  --nf-page-bg: #1b2028;
+  --nf-page-text: #e8edf3;
+  --nf-page-ink: #e8edf3;
+  --nf-page-border: #303844;
+}
+
+/* ==========================================================================
+   Semantic Utility Classes
+   ========================================================================== */
+
+html,
+body,
+#root {
+  height: 100%;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--nf-bg);
+  color: var(--nf-text);
+}
+
+.font-display {
+  font-family: 'Fraunces', 'Source Serif 4', Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.nf-app-bg {
+  background-color: var(--nf-bg);
+  color: var(--nf-text);
+}
+
+.nf-surface {
+  background-color: var(--nf-surface);
+  color: var(--nf-text);
+}
+
+.nf-surface-alt {
+  background-color: var(--nf-surface-alt);
+  color: var(--nf-text);
+}
+
+.nf-elevated {
+  background-color: var(--nf-elevated);
+  color: var(--nf-text);
+}
+
+.nf-modal-glass {
+  background-color: var(--nf-modal-bg);
+  color: var(--nf-text);
+  border: 1px solid var(--nf-border);
+  box-shadow: var(--nf-shadow);
+}
+
+.nf-border {
+  border-color: var(--nf-border);
+}
+
+.nf-muted-text {
+  color: var(--nf-muted);
+}
+
+.nf-accent-text {
+  color: var(--nf-cyan);
+}
+
+[data-nf-theme="arctic_blue"] .nf-accent-text,
+[data-nf-theme="warm_parchment"] .nf-accent-text {
+  color: var(--nf-accent);
+}
+
+.nf-btn-primary {
+  background-color: var(--nf-accent);
+  color: #f4f8fc;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.nf-btn-primary:hover:not(:disabled) {
+  background-color: var(--nf-accent-hover);
+}
+
+.nf-input {
+  background-color: var(--nf-bg-secondary);
+  color: var(--nf-text);
+  border: 1px solid var(--nf-border);
+}
+
+.nf-input:focus {
+  outline: none;
+  border-color: var(--nf-accent);
+}
+
+.nf-page-sheet-card {
+  background-color: var(--nf-page-bg);
+  color: var(--nf-page-text);
+  border: 1px solid var(--nf-page-border);
+  box-shadow: var(--nf-sheet-shadow);
+}
+
+/* ==========================================================================
+   Editor Prose & Document Typography (Fidelity Word / Google Docs)
+   ========================================================================== */
+
+.novelforge-prose {
+  color: var(--nf-page-text);
+  outline: none;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.novelforge-prose p {
+  margin-top: var(--nf-para-before, 0);
+  margin-bottom: var(--nf-para-after, 0.65em);
+  margin-left: var(--nf-para-left, 0);
+  margin-right: var(--nf-para-right, 0);
+  line-height: var(--nf-line-height, 1.75);
+  text-indent: var(--nf-first-indent, 1.5em);
+  text-align: var(--nf-para-align, inherit);
+}
+
+.novelforge-prose.nf-doc-imported p {
+  margin-top: var(--nf-para-before, 0);
+  margin-bottom: var(--nf-para-after, 0pt);
+  margin-left: var(--nf-para-left, 0);
+  margin-right: var(--nf-para-right, 0);
+  text-indent: var(--nf-first-indent, 0);
+}
+
+.novelforge-prose h1 {
+  font-size: 1.75em;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 0.45em;
+  margin-bottom: 0.55em;
+  text-indent: 0;
+}
+
+.novelforge-prose h2 {
+  font-size: 1.38em;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 0.4em;
+  margin-bottom: 0.45em;
+  text-indent: 0;
+}
+
+.novelforge-prose h3 {
+  font-size: 1.15em;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 0.35em;
+  margin-bottom: 0.35em;
+  text-indent: 0;
+}
+
+.novelforge-prose.nf-doc-imported h1,
+.novelforge-prose.nf-doc-imported h2,
+.novelforge-prose.nf-doc-imported h3 {
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.nf-hf-rich p {
+  margin: 0;
+}
+
+.nf-hf-rich table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0;
+}
+
+.nf-hf-rich td,
+.nf-hf-rich th {
+  border: none;
+  padding: 0;
+}
+
+.novelforge-prose blockquote {
+  border-left: 2px solid rgba(100, 116, 139, 0.45);
+  padding-left: 1em;
+  margin-left: 0.5em;
+  font-style: italic;
+  text-indent: 0;
+}
+
+.novelforge-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+  margin-bottom: 0.65em;
+}
+
+.novelforge-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+  margin-bottom: 0.65em;
+}
+
+.novelforge-prose li p {
+  text-indent: 0;
+  margin-bottom: 0.2em;
+}
+
+.novelforge-prose table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.75em 0;
+  table-layout: fixed;
+}
+
+.novelforge-prose th,
+.novelforge-prose td {
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  padding: 5px 8px;
+  vertical-align: top;
+}
+
+.novelforge-prose th {
+  font-weight: 600;
+  background-color: rgba(100, 116, 139, 0.08);
+}
+
+.novelforge-prose .nf-focus-dim {
+  opacity: 0.32;
+  transition: opacity 150ms ease;
+}
+
+/* Line spacing rules (Exact / At Least) */
+.novelforge-prose [data-line-rule="exact"] {
+  line-height: var(--nf-exact-lh, inherit);
+}
+
+.novelforge-prose [data-line-rule="atLeast"] {
+  min-height: var(--nf-min-lh, auto);
+}
+
+/* ==========================================================================
+   Table of Contents (Sumário) Unified Atomic Block & Dot Leaders
+   ========================================================================== */
+
+.novelforge-prose h4 {
+  font-size: 1.05em;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-top: 0.7em;
+  margin-bottom: 0.3em;
+}
+
+.novelforge-prose h5 {
+  font-size: 0.98em;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 0.6em;
+  margin-bottom: 0.25em;
+}
+
+.novelforge-prose h6 {
+  font-size: 0.92em;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.35;
+  margin-top: 0.55em;
+  margin-bottom: 0.25em;
+}
+
+.novelforge-prose .nf-toc-block {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.4em;
+  margin-bottom: 1em;
+}
+
+.novelforge-prose .nf-toc-block-title {
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 0.45em;
+  text-indent: 0 !important;
+}
+
+.novelforge-prose .nf-toc-block-frame {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.novelforge-prose .nf-toc-block-frame-active {
+  border-color: rgba(148, 163, 184, 0.72);
+}
+
+.novelforge-prose .nf-toc-block-selected {
+  border-color: rgba(71, 125, 170, 0.85);
+  background-color: rgba(71, 125, 170, 0.035);
+}
+
+.novelforge-prose .nf-toc-export-border .nf-toc-block-frame {
+  border-color: rgba(100, 116, 139, 0.55);
+}
+
+.novelforge-prose .nf-toc-entry-wrapper {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 2px 8px;
+}
+
+.novelforge-prose .nf-toc-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 0.55em;
+  text-indent: 0 !important;
+  margin-top: 0;
+  margin-bottom: 0.24em;
+  padding-top: 1px;
+  padding-bottom: 1px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.novelforge-prose .nf-toc-line:hover {
+  background-color: rgba(71, 125, 170, 0.07);
+}
+
+.novelforge-prose .nf-toc-line-active {
+  background-color: rgba(71, 125, 170, 0.12);
+}
+
+.novelforge-prose .nf-toc-line a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.novelforge-prose .nf-toc-line:hover .nf-toc-title {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.novelforge-prose .nf-toc-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.novelforge-prose .nf-toc-dots {
+  flex: 1 1 24px;
+  min-width: 18px;
+  border-bottom: 1px dotted currentColor;
+  opacity: 0.42;
+  transform: translateY(-0.22em);
+}
+
+.novelforge-prose .nf-toc-dots[data-leader="dashed"] {
+  border-bottom-style: dashed;
+}
+
+.novelforge-prose .nf-toc-dots[data-leader="solid"] {
+  border-bottom-style: solid;
+}
+
+.novelforge-prose .nf-toc-dots[data-leader="none"] {
+  border-bottom: none;
+  opacity: 0;
+}
+
+.novelforge-prose .nf-toc-page {
+  flex: 0 0 auto;
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  min-width: 1.6em;
+  padding-left: 0.35em;
+}
+
+@media print {
+  .novelforge-prose .nf-toc-block-frame,
+  .novelforge-prose .nf-toc-block-frame-active,
+  .novelforge-prose .nf-toc-block-selected {
+    border-color: transparent !important;
+    background-color: transparent !important;
+    padding: 0 !important;
+  }
+  .novelforge-prose .nf-toc-export-border .nf-toc-block-frame {
+    border-color: #94a3b8 !important;
+    padding: 6px 10px !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Page / Section / Column Breaks — Zero Extra Spacing
+   ========================================================================== */
+
+.novelforge-prose .nf-section-break-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 14px;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(100, 116, 139, 0.72);
+  border-top: 1px dashed rgba(100, 116, 139, 0.32);
+  user-select: none;
+}
+
+.novelforge-prose .nf-section-break-pill.nf-page-break-subtle {
+  height: 2px;
+  min-height: 2px;
+  font-size: 0;
+  border-top: 1px dotted rgba(100, 116, 139, 0.22);
+  background: transparent;
+  transition: border-color 140ms ease;
+}
+
+.novelforge-prose .nf-section-break-pill.nf-page-break-subtle:hover {
+  border-top: 1px dashed rgba(71, 125, 170, 0.65);
+}
+
+.nf-paginated-spacer,
+.nf-page-spacer {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.novelforge-prose .nf-page-top-block {
+  margin-top: 0 !important;
+}
+
+/* ==========================================================================
+   Rich Image Nodes (Word / Google Docs Wrapping & Positioning)
+   ========================================================================== */
+
+.nf-rich-image-node {
+  position: relative;
+  max-width: 100%;
+  user-select: none;
+}
+
+.nf-rich-image-node[data-wrap="inline"] {
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+.nf-rich-image-node[data-wrap="topAndBottom"] {
+  display: block;
+  clear: both;
+}
+
+.nf-rich-image-node[data-wrap="square"][data-align="left"],
+.nf-rich-image-node[data-wrap="tight"][data-align="left"],
+.nf-rich-image-node[data-wrap="through"][data-align="left"] {
+  float: left;
+  clear: left;
+}
+
+.nf-rich-image-node[data-wrap="square"][data-align="right"],
+.nf-rich-image-node[data-wrap="tight"][data-align="right"],
+.nf-rich-image-node[data-wrap="through"][data-align="right"] {
+  float: right;
+  clear: right;
+}
+
+.nf-rich-image-node[data-wrap="behindText"] {
+  position: relative;
+  z-index: 0;
+}
+
+.nf-rich-image-node[data-wrap="inFrontOfText"] {
+  position: relative;
+  z-index: 15;
+}
+
+.nf-rich-image-caption {
+  font-size: 0.82em;
+  color: #64748b;
+  margin-top: 4px;
+  text-align: center;
+  font-style: italic;
+  text-indent: 0 !important;
+}
+
+/* ==========================================================================
+   Linguistic & Editorial Review Decorations (Unified Palette)
+   ========================================================================== */
+
+:root {
+  --nf-cat-spell: #dc2626;
+  --nf-cat-spell-rgb: 220, 38, 38;
+  --nf-cat-grammar: #16a34a;
+  --nf-cat-grammar-rgb: 22, 163, 74;
+  --nf-cat-repetition: #0ea5e9;
+  --nf-cat-repetition-rgb: 14, 165, 233;
+  --nf-cat-adverb: #9333ea;
+  --nf-cat-adverb-rgb: 147, 51, 234;
+  --nf-cat-vice: #db2777;
+  --nf-cat-vice-rgb: 219, 39, 119;
+  --nf-cat-style: #0d9488;
+  --nf-cat-style-rgb: 13, 148, 136;
+}
+
+.nf-dec-spell {
+  text-decoration: underline wavy var(--nf-cat-spell);
+  text-underline-offset: 2px;
+}
+
+.nf-dec-grammar {
+  text-decoration: underline wavy var(--nf-cat-grammar);
+  text-decoration-thickness: 1.5px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+  background-color: rgba(var(--nf-cat-grammar-rgb), 0.09);
+  border-radius: 2px;
+}
+
+/* All repetition severities share the unified repetition hue (sky blue); red is reserved strictly for spelling/errors */
+.nf-dec-rep-moderate {
+  background-color: var(--nf-hl-rep-moderate, rgba(var(--nf-cat-repetition-rgb), 0.16));
+  border-radius: 2px;
+}
+
+.nf-dec-rep-high {
+  background-color: var(--nf-hl-rep-high, rgba(var(--nf-cat-repetition-rgb), 0.24));
+  border-radius: 2px;
+}
+
+.nf-dec-rep-excessive {
+  background-color: var(--nf-hl-rep-excessive, rgba(var(--nf-cat-repetition-rgb), 0.34));
+  border-bottom: 1.5px solid rgba(var(--nf-cat-repetition-rgb), 0.65);
+  border-radius: 2px;
+}
+
+.nf-dec-adverb {
+  background-color: var(--nf-hl-adverb, rgba(var(--nf-cat-adverb-rgb), 0.18));
+  border-radius: 2px;
+}
+
+.nf-dec-vice {
+  background-color: var(--nf-hl-vice, rgba(var(--nf-cat-vice-rgb), 0.18));
+  border-radius: 2px;
+}
+
+/* Hover repetition uses higher focus intensity and mutes unrelated highlights */
+.nf-dec-hover,
+.nf-hover-rep {
+  background-color: rgba(var(--nf-cat-repetition-rgb), 0.44) !important;
+  border-bottom: 2px solid var(--nf-cat-repetition) !important;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px rgba(var(--nf-cat-repetition-rgb), 0.34), 0 2px 6px rgba(var(--nf-cat-repetition-rgb), 0.25) !important;
+}
+
+.nf-dec-hover-active {
+  background-color: rgba(var(--nf-cat-repetition-rgb), 0.56) !important;
+  border-bottom: 2.5px solid var(--nf-cat-repetition) !important;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2.5px rgba(var(--nf-cat-repetition-rgb), 0.48), 0 3px 10px rgba(var(--nf-cat-repetition-rgb), 0.35) !important;
+}
+
+.nf-dec-search {
+  background-color: rgba(250, 204, 21, 0.34);
+  border-bottom: 1.5px solid #ca8a04;
+  border-radius: 2px;
+}
+
+.nf-hover-focus-active .nf-dec-spell:not(.nf-dec-hover):not(.nf-hover-rep):not(.nf-dec-hover-active),
+.nf-hover-focus-active .nf-dec-grammar:not(.nf-dec-hover):not(.nf-hover-rep):not(.nf-dec-hover-active),
+.nf-hover-focus-active .nf-dec-rep-moderate:not(.nf-dec-hover):not(.nf-hover-rep):not(.nf-dec-hover-active),
+.nf-hover-focus-active .nf-dec-rep-high:not(.nf-dec-hover):not(.nf-hover-rep):not(.nf-dec-hover-active),
+.nf-hover-focus-active .nf-dec-rep-excessive:not(.nf-dec-hover):not(.nf-hover-rep):not(.nf-dec-hover-active),
+.nf-hover-focus-active .nf-dec-adverb:not(.nf-dec-hover):not(.nf-hover-rep):not(.nf-dec-hover-active),
+.nf-hover-focus-active .nf-dec-vice:not(.nf-dec-hover):not(.nf-hover-rep):not(.nf-dec-hover-active),
+.nf-hover-focus-active .nf-dec-search:not(.nf-dec-hover):not(.nf-hover-rep):not(.nf-dec-hover-active) {
+  background: transparent !important;
+  background-color: transparent !important;
+  text-decoration: none !important;
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.nf-tts-active {
+  background-color: rgba(var(--nf-cat-repetition-rgb), 0.24);
+  border-radius: 2px;
+}
+
+/* ==========================================================================
+   Google Sign-In Button
+   ========================================================================== */
+
+.gsi-material-button {
+  background-color: #ffffff;
+  border: 1px solid #747775;
+  border-radius: 6px;
+  color: #1f1f1f;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.gsi-material-button-content-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gsi-material-button-icon {
+  height: 18px;
+  width: 18px;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(162, 172, 185, 0.24);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(162, 172, 185, 0.42);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body,
+  .nf-app-bg {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+/* ==========================================================================
+   Android & Mobile Touch Ergonomics, Safe Areas & Continuous Canvas
+   ========================================================================== */
+
+:root {
+  --nf-kb-height: 0px;
+}
+
+.nf-pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.nf-pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.nf-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.nf-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.nf-mobile-continuous-sheet {
+  background-color: var(--nf-page-bg);
+  color: var(--nf-page-text);
+  border: 1px solid var(--nf-page-border);
+  box-shadow: var(--nf-sheet-shadow);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 18px 96px 18px;
+}
+
+@media (max-width: 767px) {
+  .nf-mobile-continuous-sheet {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    padding: 18px 16px 110px 16px;
+  }
+}
+

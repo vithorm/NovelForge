@@ -1,0 +1,49 @@
+appId: com.novelforge.studio
+productName: NovelForge
+copyright: Copyright © 2026 NovelForge
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - dist-server/**/*
+  - build/icon.ico
+  - build/icon.png
+  - package.json
+  - node_modules/**/*
+asarUnpack:
+  - node_modules/dictionary-pt/**/*
+  - node_modules/sql.js/**/*
+extraMetadata:
+  main: dist-electron/main.cjs
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  artifactName: NovelForge-Setup-${version}-${arch}.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: NovelForge
+portable:
+  artifactName: NovelForge-Portable-${version}-${arch}.${ext}
+linux:
+  icon: build/icon.png
+  target:
+    - AppImage
+    - deb
+  category: Office
+mac:
+  icon: build/icon.png
+  target:
+    - dmg
+  category: public.app-category.productivity

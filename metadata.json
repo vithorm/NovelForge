@@ -1,0 +1,6 @@
+{
+  "name": "NovelForge",
+  "description": "Estúdio editorial profissional para livros, light novels e documentos com fidelidade Word e Google Docs, revisão literária em português, sumário real e gestão de imagens.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

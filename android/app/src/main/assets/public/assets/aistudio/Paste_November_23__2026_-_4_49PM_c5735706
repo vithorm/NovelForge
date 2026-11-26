@@ -1,0 +1,1175 @@
+# PROJETO: NOVELFORGE — ESTÚDIO PROFISSIONAL DE ESCRITA LITERÁRIA
+
+## 1. OBJETIVO DO PROJETO
+
+Desenvolva um aplicativo desktop profissional de edição e escrita de textos, inspirado nas melhores funcionalidades do Microsoft Word e Google Docs, mas com foco especial na produção literária, particularmente Light Novels, romances, novelas, contos e livros extensos.
+
+O aplicativo deverá se chamar provisoriamente **NovelForge**.
+
+Não quero apenas um editor de texto convencional. Quero uma ferramenta completa de escrita literária, capaz de ajudar o escritor não apenas a escrever, mas também a melhorar a qualidade da sua narrativa, identificar vícios de linguagem, evitar repetições desnecessárias e aperfeiçoar o estilo da escrita.
+
+O programa deve ter aparência de software profissional, interface moderna, excelente usabilidade e capacidade de trabalhar com manuscritos de 100 mil, 200 mil ou até mais palavras sem travamentos.
+
+**IMPORTANTE:** Desenvolva um aplicativo real e funcional. Não crie somente um protótipo visual. Todos os botões, menus, ferramentas, painéis e funcionalidades apresentados na interface devem possuir implementação real. Não utilize dados fictícios para simular funcionalidades concluídas.
+
+---
+
+# 2. TECNOLOGIAS E ARQUITETURA
+
+Desenvolva o projeto utilizando:
+
+- Electron para a aplicação desktop.
+- React para a interface.
+- TypeScript para segurança e organização do código.
+- Tiptap/ProseMirror ou outra tecnologia robusta para o editor de texto.
+- SQLite para armazenamento local de projetos e configurações.
+- Sistema de arquivos local para salvar documentos.
+- Web Workers ou processos auxiliares para análises textuais sem bloquear a interface.
+- Uma arquitetura modular, preparada para futuras expansões.
+
+O aplicativo deverá:
+
+1. Ser compilável como executável Windows (.exe).
+2. Possuir instalador para Windows.
+3. Permitir escolher o diretório de instalação.
+4. Funcionar sem conexão com a internet nas funcionalidades essenciais.
+5. Salvar documentos diretamente na máquina do usuário.
+6. Não exigir cadastro ou assinatura para utilizar as funcionalidades básicas.
+7. Não enviar manuscritos para servidores externos sem autorização expressa.
+8. Possuir arquitetura que permita futuramente criar versões para Linux e macOS.
+
+Não entregue apenas o código de uma página web. O objetivo final é um software desktop instalável.
+
+---
+
+# 3. IDENTIDADE VISUAL E INTERFACE
+
+Crie uma interface elegante, moderna, minimalista e profissional.
+
+A experiência deve ser adequada para escritores que passam várias horas trabalhando em seus manuscritos.
+
+Referências visuais:
+- Microsoft Word.
+- Google Docs.
+- Scrivener.
+- Obsidian.
+- Notion.
+
+Entretanto, não copie diretamente a interface desses aplicativos. Crie uma identidade visual própria.
+
+## Estrutura principal
+
+A interface deverá conter:
+
+### Barra superior
+- Nome do projeto.
+- Nome do documento atual.
+- Indicador de salvamento.
+- Botão de desfazer e refazer.
+- Ferramentas principais de formatação.
+- Botão de configurações.
+- Alternância entre modo claro e escuro.
+- Botão para exportação.
+
+### Barra lateral esquerda
+- Biblioteca de projetos.
+- Organização dos livros.
+- Volumes.
+- Capítulos.
+- Cenas.
+- Personagens.
+- Locais.
+- Notas.
+- Pesquisa.
+- Histórico de versões.
+
+### Área central
+- Editor de texto.
+- Visualização por páginas.
+- Controle de zoom.
+- Régua.
+- Margens.
+- Numeração de páginas.
+- Indicador de palavras e caracteres.
+
+### Painel lateral direito
+Criar um painel chamado **Assistente Literário**, com abas:
+
+1. Análise textual.
+2. Repetições.
+3. Vícios de linguagem.
+4. Advérbios.
+5. Concordância e gramática.
+6. Sinônimos.
+7. Estatísticas.
+8. Sugestões de melhoria.
+
+O painel deverá poder ser ocultado, redimensionado e reaberto.
+
+---
+
+# 4. EDITOR DE TEXTO COMPLETO
+
+O editor deverá possuir recursos comparáveis aos de um processador de texto profissional.
+
+## Formatação de caracteres
+
+- Negrito.
+- Itálico.
+- Sublinhado.
+- Tachado.
+- Sobrescrito.
+- Subscrito.
+- Cor da fonte.
+- Cor de realce.
+- Alteração de tamanho.
+- Família tipográfica.
+- Maiúsculas e minúsculas.
+- Espaçamento entre caracteres.
+- Limpeza de formatação.
+
+## Fontes
+
+Disponibilizar fontes instaladas no computador, incluindo opções populares para escrita literária:
+
+- Times New Roman.
+- Arial.
+- Calibri.
+- Georgia.
+- Garamond.
+- Palatino.
+- Cambria.
+- Verdana.
+- Tahoma.
+- Consolas.
+
+Permitir adicionar fontes personalizadas instaladas no sistema.
+
+## Formatação de parágrafos
+
+- Alinhamento à esquerda.
+- Centralizado.
+- À direita.
+- Justificado.
+- Recuo de primeira linha.
+- Recuos laterais.
+- Espaçamento entre linhas.
+- Espaçamento antes e depois do parágrafo.
+- Controle de viúvas e órfãs.
+- Controle de quebra de parágrafo entre páginas.
+- Marcadores.
+- Listas numeradas.
+- Listas multinível.
+- Bordas e sombreamento.
+
+## Estilos
+
+Criar estilos configuráveis:
+
+- Título do livro.
+- Título de volume.
+- Título de capítulo.
+- Subtítulo.
+- Corpo do texto.
+- Diálogo.
+- Citação.
+- Notas.
+- Epígrafe.
+
+Permitir personalizar os estilos e aplicá-los globalmente ao documento.
+
+## Outros recursos
+
+- Cabeçalho.
+- Rodapé.
+- Número de página.
+- Quebra de página.
+- Quebra de seção.
+- Sumário automático.
+- Notas de rodapé.
+- Notas de fim.
+- Inserção de imagens.
+- Tabelas.
+- Hiperlinks.
+- Localizar e substituir.
+- Seleção múltipla quando tecnicamente possível.
+- Desfazer e refazer.
+- Atalhos de teclado personalizáveis.
+
+Criar uma visualização de impressão que reproduza fielmente o resultado final.
+
+---
+
+# 5. SISTEMA INTELIGENTE DE REVISÃO ORTOGRÁFICA
+
+Esta é uma das funcionalidades mais importantes do aplicativo.
+
+O sistema deverá funcionar em português brasileiro por padrão, com possibilidade de selecionar outros idiomas.
+
+## Corretor ortográfico
+
+Identificar palavras escritas incorretamente e sublinhá-las em vermelho, semelhante ao Microsoft Word.
+
+Ao clicar com o botão direito em uma palavra incorreta, apresentar:
+
+- Sugestões de correção.
+- Possibilidade de substituir pela sugestão.
+- Adicionar palavra ao dicionário pessoal.
+- Ignorar ocorrência.
+- Ignorar todas as ocorrências.
+- Consultar definição, quando disponível.
+
+As palavras adicionadas ao dicionário pessoal não deverão continuar sendo marcadas como erros.
+
+## Corretor gramatical
+
+Identificar problemas como:
+
+- Concordância verbal.
+- Concordância nominal.
+- Erros de gênero e número.
+- Problemas de conjugação.
+- Regência verbal e nominal.
+- Problemas de colocação pronominal.
+- Uso inadequado de preposições.
+- Problemas de pontuação.
+- Frases estruturalmente incorretas.
+- Ambiguidades gramaticais identificáveis.
+
+Exemplo:
+
+"Os personagens estava cansado."
+
+O programa deverá destacar o trecho problemático e sugerir uma correção:
+
+"Os personagens estavam cansados."
+
+Cada sugestão deverá apresentar:
+- Trecho identificado.
+- Explicação do problema.
+- Sugestão de correção.
+- Botão para aceitar.
+- Botão para ignorar.
+- Opção de adicionar à lista de exceções.
+
+Não altere automaticamente o texto do escritor sem autorização.
+
+---
+
+# 6. SISTEMA DE SINÔNIMOS PELO BOTÃO DIREITO
+
+Ao selecionar uma palavra ou expressão e clicar com o botão direito do mouse, abrir um menu contextual inteligente.
+
+O menu deverá apresentar:
+
+- Sinônimos.
+- Antônimos, quando disponíveis.
+- Definição.
+- Classe gramatical.
+- Sugestões de substituição contextual.
+- Alternativas mais formais.
+- Alternativas mais simples.
+- Alternativas narrativas.
+
+Exemplo:
+
+Palavra selecionada: "disse".
+
+Sugestões:
+- Declarou.
+- Respondeu.
+- Comentou.
+- Murmurou.
+- Sussurrou.
+- Exclamou.
+- Retrucou.
+
+As sugestões precisam respeitar o contexto e o sentido da frase.
+
+Não ofereça apenas substituições de dicionário sem considerar o significado.
+
+Permitir substituir a palavra diretamente ou apenas consultar as sugestões.
+
+---
+
+# 7. SISTEMA DE ANÁLISE DE REPETIÇÕES POR PÁGINA
+
+Esta é uma das funcionalidades que mais diferenciará o NovelForge dos editores convencionais.
+
+O programa deverá analisar o texto por página, identificando palavras e expressões que aparecem repetidamente em um espaço pequeno.
+
+## Destaque visual
+
+Quando uma palavra aparecer repetidamente na mesma página, destacá-la visualmente no editor.
+
+Exemplo:
+
+"Ele olhou para a porta. Ele olhou para a janela. Ele olhou novamente para a porta."
+
+O sistema deverá identificar a repetição excessiva de "olhou" e destacar suas ocorrências.
+
+Utilizar cores diferentes conforme a gravidade:
+
+- Amarelo: repetição moderada.
+- Laranja: repetição elevada.
+- Vermelho: repetição excessiva.
+
+Essas cores deverão ser configuráveis.
+
+## Inteligência de análise
+
+Não considerar todas as repetições como erros.
+
+O sistema deverá diferenciar:
+
+- Repetições próximas.
+- Repetições naturais.
+- Repetições intencionais.
+- Repetições estilísticas.
+- Repetições de palavras funcionais.
+- Repetições que prejudicam a fluidez.
+
+Exemplo: artigos, preposições e pronomes comuns não devem gerar alertas indiscriminadamente.
+
+O escritor deverá poder configurar a quantidade de ocorrências e a distância entre elas para ativar um alerta.
+
+Criar configurações diferentes para:
+
+- Mesma frase.
+- Mesmo parágrafo.
+- Mesma página.
+- Mesmo capítulo.
+- Documento inteiro.
+
+A análise por página deverá respeitar as páginas visíveis na visualização de impressão, mas também permitir uma análise por blocos de texto quando o documento estiver em modo de rolagem contínua.
+
+---
+
+# 8. DETECTOR DE ADVÉRBIOS
+
+Criar uma ferramenta específica para identificar advérbios.
+
+O sistema deverá destacar advérbios no texto, principalmente aqueles que possam ser removidos sem prejudicar o significado.
+
+Exemplos:
+
+- Rapidamente.
+- Lentamente.
+- Cuidadosamente.
+- Realmente.
+- Muito.
+- Extremamente.
+- Simplesmente.
+- Repentinamente.
+- Calmamente.
+- Intensamente.
+
+O sistema deverá apresentar uma lista de ocorrências.
+
+Para cada ocorrência, apresentar:
+
+1. Palavra identificada.
+2. Frase completa.
+3. Contexto.
+4. Motivo pelo qual merece atenção.
+5. Possibilidade de remover.
+6. Possibilidade de substituir.
+7. Possibilidade de ignorar.
+
+Exemplo:
+
+"Ele correu rapidamente até a porta."
+
+Sugestão:
+
+"Ele correu até a porta."
+
+Entretanto, não considere todo advérbio desnecessário.
+
+Diferencie advérbios importantes para a intenção narrativa daqueles que apenas reforçam uma informação já evidente.
+
+Permitir ligar e desligar a identificação de advérbios.
+
+---
+
+# 9. LISTA PERSONALIZADA DE PALAVRAS E EXPRESSÕES A EVITAR
+
+Criar uma ferramenta chamada **Lista de Vícios de Escrita**.
+
+O escritor poderá cadastrar palavras, expressões e construções que deseja evitar.
+
+Exemplos iniciais:
+
+- Muito.
+- Realmente.
+- Simplesmente.
+- Basicamente.
+- De repente.
+- Na verdade.
+- De certa forma.
+- Começou a.
+- Passou a.
+- Pôde perceber.
+- Foi capaz de.
+- Nesse momento.
+- Por um instante.
+- De alguma maneira.
+
+O sistema deverá destacar todas as ocorrências encontradas.
+
+## Personalização
+
+Permitir:
+
+- Adicionar palavras.
+- Adicionar expressões completas.
+- Editar termos.
+- Excluir termos.
+- Criar categorias.
+- Definir severidade.
+- Ignorar ocorrências específicas.
+- Ignorar uma palavra em determinado contexto.
+- Importar e exportar listas.
+- Criar listas diferentes para cada projeto.
+
+Categorias iniciais:
+
+- Advérbios.
+- Intensificadores.
+- Muletas narrativas.
+- Repetições.
+- Expressões redundantes.
+- Verbos genéricos.
+- Construções desnecessárias.
+- Palavras personalizadas.
+
+O sistema deverá permitir destacar termos sem sugerir automaticamente sua remoção.
+
+---
+
+# 10. DETECTOR DE VÍCIOS DE ESCRITA E POBREZA TEXTUAL
+
+Criar um mecanismo mais abrangente para identificar construções que podem empobrecer a narrativa.
+
+Analisar:
+
+## Repetição de substantivos
+Identificar substantivos repetidos excessivamente em trechos próximos.
+
+## Repetição de adjetivos
+Identificar adjetivos usados repetidamente, principalmente quando estão próximos.
+
+## Repetição de verbos
+Identificar verbos recorrentes e sugerir alternativas contextuais.
+
+## Repetição de conjunções
+Identificar uso excessivo de:
+- Mas.
+- Porém.
+- Entretanto.
+- E.
+- Porque.
+- Embora.
+- Contudo.
+
+## Repetição de estruturas narrativas
+Identificar padrões como:
+
+- Ele olhou...
+- Ele percebeu...
+- Ele sentiu...
+- Ele começou a...
+- Ela virou...
+- Ela sorriu...
+- Ele suspirou...
+
+Identificar construções repetidas que possam deixar a narrativa previsível.
+
+## Redundância
+
+Identificar expressões que repetem o mesmo significado.
+
+Exemplos:
+
+- Subir para cima.
+- Descer para baixo.
+- Entrar para dentro.
+- Sair para fora.
+
+## Verbos genéricos
+
+Identificar excesso de utilização de verbos como:
+
+- Fazer.
+- Ter.
+- Ser.
+- Estar.
+- Ir.
+- Ficar.
+
+Não marcar esses verbos indiscriminadamente. Avaliar o contexto e destacar somente padrões potencialmente problemáticos.
+
+## Excesso de palavras
+
+Identificar frases que podem ser mais diretas sem perder significado.
+
+Apresentar sugestões opcionais de concisão.
+
+---
+
+# 11. PAINEL DE ESTATÍSTICAS E PALAVRAS MAIS REPETIDAS
+
+Criar uma aba chamada **Raio-X do Manuscrito**.
+
+Essa aba deverá apresentar estatísticas do documento em tempo real ou após uma atualização da análise.
+
+Mostrar:
+
+- Quantidade total de palavras.
+- Quantidade de caracteres.
+- Quantidade de parágrafos.
+- Quantidade de frases.
+- Quantidade de páginas.
+- Média de palavras por frase.
+- Média de palavras por parágrafo.
+- Palavras mais utilizadas.
+- Verbos mais utilizados.
+- Substantivos mais utilizados.
+- Adjetivos mais utilizados.
+- Advérbios mais utilizados.
+- Conjunções mais utilizadas.
+- Expressões repetidas.
+- Palavras e expressões da lista de vícios.
+
+## Ranking de palavras
+
+Criar um ranking com as palavras mais repetidas no documento.
+
+Exemplo:
+
+| Palavra | Ocorrências | Categoria |
+| Olhou | 128 | Verbo |
+| Disse | 96 | Verbo |
+| Rapidamente | 42 | Advérbio |
+| Silêncio | 35 | Substantivo |
+| Sorriu | 31 | Verbo |
+
+O escritor deverá conseguir:
+
+- Ordenar por frequência.
+- Filtrar por classe gramatical.
+- Ignorar palavras.
+- Pesquisar termos.
+- Clicar em uma palavra e navegar entre suas ocorrências.
+- Comparar frequências entre capítulos.
+- Consultar a frequência por página.
+
+Criar gráficos para visualizar os padrões de escrita.
+
+Importante: ignorar automaticamente palavras funcionais comuns na classificação principal, mas permitir que o usuário as inclua na análise.
+
+---
+
+# 12. ANÁLISE DE ESTILO E QUALIDADE NARRATIVA
+
+Criar um módulo chamado **Análise Literária**.
+
+Ele deverá avaliar características do texto, sem tentar impor um estilo literário único.
+
+Identificar:
+
+- Excesso de frases curtas.
+- Excesso de frases longas.
+- Parágrafos excessivamente extensos.
+- Repetição de estruturas.
+- Excesso de advérbios.
+- Excesso de adjetivos.
+- Excesso de verbos de percepção.
+- Excesso de explicações.
+- Redundâncias.
+- Diálogos muito expositivos.
+- Repetição de informações.
+- Mudanças bruscas de tempo verbal.
+- Problemas de ritmo narrativo.
+
+Quando possível, apresentar sugestões explicativas.
+
+Exemplo:
+
+"Neste trecho, há cinco frases consecutivas iniciadas por 'Ele'. Considere variar a construção para melhorar o ritmo."
+
+Não atribuir notas absolutas de qualidade literária como se fossem verdades objetivas.
+
+As análises devem ser recomendações, não regras obrigatórias.
+
+---
+
+# 13. ORGANIZAÇÃO DE LIGHT NOVELS
+
+Criar um sistema de gerenciamento de livros pensado especificamente para autores.
+
+A estrutura deverá permitir:
+
+Livro
+  └── Volume
+       └── Capítulos
+            └── Cenas
+
+Cada projeto deverá possuir:
+
+- Nome.
+- Sinopse.
+- Gênero.
+- Tags.
+- Objetivo de palavras.
+- Data de criação.
+- Data de atualização.
+- Status de produção.
+
+## Organização de capítulos
+
+Permitir:
+
+- Criar capítulos.
+- Renomear.
+- Excluir.
+- Duplicar.
+- Reordenar por arrastar e soltar.
+- Dividir capítulos.
+- Mesclar capítulos.
+- Mover capítulos entre volumes.
+
+Cada capítulo deverá possuir estatísticas próprias.
+
+## Fichas de personagens
+
+Criar fichas com:
+
+- Nome.
+- Idade.
+- Aparência.
+- Personalidade.
+- História.
+- Habilidades.
+- Relações.
+- Objetivos.
+- Observações.
+
+## Banco de informações do universo
+
+Permitir cadastrar:
+
+- Personagens.
+- Lugares.
+- Reinos.
+- Organizações.
+- Facções.
+- Habilidades.
+- Magias.
+- Objetos.
+- Eventos históricos.
+- Regras do universo.
+
+Criar um sistema de pesquisa para consultar essas informações durante a escrita.
+
+## Linha do tempo
+
+Adicionar uma ferramenta para organizar cronologicamente os acontecimentos da história.
+
+Permitir relacionar acontecimentos aos capítulos e personagens.
+
+## Notas de escrita
+
+Permitir criar notas vinculadas a páginas, parágrafos, cenas e capítulos.
+
+As notas não deverão aparecer no texto exportado.
+
+---
+
+# 14. MODOS DE ESCRITA
+
+Criar diferentes modos de trabalho:
+
+### Modo Escrita
+Interface limpa, concentrada exclusivamente no texto.
+
+### Modo Revisão
+Exibe todas as marcações de ortografia, gramática, repetições e vícios.
+
+### Modo Leitura
+Exibe o manuscrito sem marcações e com tipografia confortável.
+
+### Modo Página
+Exibe o documento com páginas reais, margens e quebras.
+
+### Modo Foco
+Oculta os painéis e destaca o parágrafo atual.
+
+### Modo Tela Cheia
+Ocupa toda a tela com o editor.
+
+Permitir configurar atalhos para alternar entre os modos.
+
+---
+
+# 15. SISTEMA DE METAS E PRODUTIVIDADE
+
+Criar uma ferramenta de acompanhamento da escrita.
+
+Funcionalidades:
+
+- Meta diária de palavras.
+- Meta semanal.
+- Meta mensal.
+- Contador de palavras escritas por sessão.
+- Histórico de produtividade.
+- Tempo de escrita.
+- Calendário de produção.
+- Gráfico de evolução.
+- Meta de conclusão de capítulos.
+- Estimativa de conclusão do livro.
+
+Adicionar um modo de sessão de escrita com cronômetro.
+
+O contador deverá diferenciar palavras efetivamente adicionadas de simples movimentações ou formatações do texto.
+
+---
+
+# 16. SALVAMENTO AUTOMÁTICO E SEGURANÇA
+
+Esta funcionalidade é obrigatória.
+
+O programa deverá salvar automaticamente cada alteração feita no documento.
+
+## Requisitos
+
+- Salvamento automático após modificações.
+- Persistência local na máquina do usuário.
+- Indicador visual de salvamento.
+- Recuperação após fechamento inesperado.
+- Recuperação após falha do sistema.
+- Histórico de versões.
+- Possibilidade de restaurar versões anteriores.
+- Backup automático.
+- Configuração de frequência dos backups.
+- Possibilidade de escolher a pasta de armazenamento.
+
+O sistema deverá salvar as alterações sem exigir que o usuário pressione Ctrl+S.
+
+Utilizar gravação segura e mecanismos de recuperação para impedir corrupção de documentos.
+
+Implementar autosave com debounce curto e persistência de transações, sem perder alterações recentes.
+
+Criar arquivos de recuperação temporários quando necessário.
+
+O aplicativo deverá informar claramente se alguma alteração não puder ser salva.
+
+Não armazenar documentos exclusivamente em memória.
+
+---
+
+# 17. COMPATIBILIDADE COM DOCUMENTOS
+
+Permitir importar e exportar:
+
+## Importação
+- DOCX.
+- TXT.
+- RTF.
+- ODT.
+- HTML.
+- Markdown.
+- Arquivos de texto comuns.
+
+Permitir abrir documentos do Microsoft Word preservando, na medida do possível:
+
+- Formatação.
+- Parágrafos.
+- Títulos.
+- Fontes.
+- Negritos.
+- Itálicos.
+- Imagens.
+- Tabelas.
+- Cabeçalhos.
+- Rodapés.
+- Numeração.
+
+## Google Docs
+
+Permitir importar documentos do Google Docs.
+
+Implementar integração opcional com Google Drive por OAuth, para que o usuário possa selecionar documentos e importá-los.
+
+A integração deverá permitir exportar documentos do Google Docs para um formato intermediário compatível, preferencialmente DOCX, preservando a formatação suportada.
+
+Não presumir que arquivos do Google Docs possam ser abertos diretamente como arquivos locais sem integração com a API.
+
+## Exportação
+
+- DOCX.
+- PDF.
+- TXT.
+- RTF.
+- ODT.
+- HTML.
+- Markdown.
+
+Criar configurações de exportação para livros e Light Novels.
+
+Permitir configurar:
+
+- Tamanho de página.
+- Margens.
+- Fonte.
+- Espaçamento.
+- Recuo de parágrafo.
+- Cabeçalhos.
+- Rodapés.
+- Numeração.
+- Página inicial de capítulos.
+
+Criar um modo de exportação para publicação, com visualização prévia.
+
+---
+
+# 18. DESEMPENHO PARA DOCUMENTOS GIGANTES
+
+Esta é uma exigência crítica.
+
+O aplicativo deverá ser desenvolvido para trabalhar com documentos de 100 mil palavras ou mais.
+
+Não implementar um sistema que reanalise o documento inteiro a cada tecla pressionada.
+
+Implementar:
+
+- Processamento incremental.
+- Análise por blocos.
+- Análise assíncrona.
+- Web Workers.
+- Índices de palavras.
+- Cache de resultados.
+- Virtualização de páginas ou blocos.
+- Atualização apenas das regiões modificadas.
+- Banco de dados otimizado.
+- Pesquisa rápida.
+- Salvamento incremental.
+
+As análises mais pesadas deverão ocorrer em segundo plano.
+
+O editor nunca deverá ficar congelado porque o corretor está analisando o manuscrito.
+
+Quando o usuário modificar uma frase, o sistema deverá priorizar a reanálise da região alterada e atualizar os resultados relacionados.
+
+Criar uma arquitetura que permita analisar o documento completo sob demanda.
+
+Estabelecer testes de desempenho com documentos de 100 mil e 200 mil palavras.
+
+Não carregar desnecessariamente todo o conteúdo em componentes visuais individuais.
+
+---
+
+# 19. INTELIGÊNCIA ARTIFICIAL OPCIONAL
+
+Criar uma camada opcional de inteligência artificial para funções avançadas.
+
+O usuário poderá configurar uma API compatível, incluindo modelos Gemini, caso queira.
+
+A IA poderá auxiliar em:
+
+- Sugestões de reescrita.
+- Melhoria de fluidez.
+- Alternativas narrativas.
+- Identificação de frases confusas.
+- Análise de diálogos.
+- Identificação de inconsistências.
+- Sugestões de sinônimos contextuais.
+- Identificação de redundâncias.
+- Sugestões para melhorar a naturalidade do texto.
+
+Criar comandos como:
+
+- Melhorar fluidez.
+- Tornar mais natural.
+- Tornar mais conciso.
+- Variar o vocabulário.
+- Melhorar o diálogo.
+- Reduzir repetições.
+- Corrigir gramática.
+- Sugerir alternativas narrativas.
+
+A IA nunca deverá modificar o texto original sem confirmação do escritor.
+
+Apresentar as alterações em um sistema de comparação:
+
+Texto original | Texto sugerido
+
+O usuário poderá aceitar, rejeitar ou editar a sugestão.
+
+**Privacidade:** a análise local deve funcionar sem IA externa. Antes de enviar qualquer trecho a uma API, informar ao usuário e solicitar autorização. Nunca enviar o manuscrito completo silenciosamente.
+
+---
+
+# 20. FERRAMENTAS ADICIONAIS IMPORTANTES
+
+Implementar também:
+
+## Pesquisa global
+Pesquisar palavras e expressões em todos os volumes e capítulos de um projeto.
+
+## Localizar e substituir avançado
+Permitir substituir termos em um capítulo, volume ou livro inteiro, com confirmação prévia.
+
+## Comparação de versões
+Mostrar diferenças entre versões do mesmo capítulo.
+
+## Controle de alterações
+Permitir registrar alterações e comentários durante uma revisão.
+
+## Dicionário pessoal
+Cadastrar nomes próprios, termos fictícios, nomes de personagens e palavras específicas do universo.
+
+## Gerenciador de diálogos
+Permitir identificar e consultar os diálogos de cada personagem.
+
+## Consistência de personagens
+Alertar sobre possíveis inconsistências em informações cadastradas, como idade, aparência ou características.
+
+## Busca de muletas narrativas
+Criar uma lista de construções narrativas recorrentes, como "por um momento", "sem perceber", "não conseguiu evitar", "seus olhos", "seu coração" e outras que o escritor poderá personalizar.
+
+## Leitura em voz alta
+Implementar leitura por voz utilizando os recursos de síntese de voz do sistema operacional, quando disponíveis.
+
+## Estatísticas por personagem
+Mostrar quantidade de falas, participação em capítulos e presença narrativa, quando identificável.
+
+## Gerenciador de notas
+Permitir notas privadas, lembretes e ideias para capítulos futuros.
+
+## Marcadores
+Permitir marcar trechos importantes para revisão posterior.
+
+---
+
+# 21. CONFIGURAÇÕES E PERSONALIZAÇÃO
+
+Criar uma área completa de configurações.
+
+Permitir personalizar:
+
+- Tema claro e escuro.
+- Cores das marcações.
+- Fonte do editor.
+- Tamanho da fonte.
+- Espaçamento.
+- Margens.
+- Idioma.
+- Dicionário.
+- Frequência de salvamento.
+- Local de armazenamento.
+- Configurações de análise.
+- Sensibilidade do detector de repetições.
+- Limites de frequência.
+- Lista de palavras ignoradas.
+- Atalhos de teclado.
+- Comportamento do botão direito.
+- Configurações de IA.
+
+Todas as configurações deverão persistir após fechar o aplicativo.
+
+---
+
+# 22. EXPERIÊNCIA DO USUÁRIO
+
+O aplicativo deverá ser intuitivo, mesmo para quem não possui experiência com softwares profissionais de edição.
+
+Criar:
+
+- Tela inicial com projetos recentes.
+- Botão para criar novo livro.
+- Botão para abrir projeto existente.
+- Modelos de documentos.
+- Tutoriais iniciais.
+- Tooltips explicativos.
+- Mensagens de erro claras.
+- Confirmações para ações destrutivas.
+- Interface responsiva para diferentes resoluções.
+
+A interface deve priorizar a área de escrita.
+
+Não sobrecarregar a tela com alertas simultâneos.
+
+As marcações deverão ser discretas e o usuário deverá poder ativar ou desativar cada categoria.
+
+---
+
+# 23. REGRAS IMPORTANTES DO SISTEMA DE ANÁLISE
+
+O aplicativo deverá seguir princípios essenciais:
+
+1. Não tratar todas as repetições como erros.
+2. Não considerar todos os advérbios dispensáveis.
+3. Não sugerir sinônimos que alterem o sentido da frase.
+4. Não marcar palavras funcionais comuns como problemas de estilo sem justificativa.
+5. Diferenciar erros gramaticais de escolhas estilísticas.
+6. Permitir que o escritor ignore permanentemente uma sugestão.
+7. Nunca modificar o manuscrito automaticamente.
+8. Não impor um estilo literário específico.
+9. Considerar o contexto antes de recomendar uma alteração.
+10. Permitir que o escritor tenha controle completo sobre a intensidade das análises.
+
+Cada alerta deverá possuir uma justificativa compreensível.
+
+O objetivo é ajudar o escritor a desenvolver seu próprio estilo, não fazer com que todos os textos tenham a mesma aparência.
+
+---
+
+# 24. ARQUITETURA MODULAR DO PROJETO
+
+Organize o código em módulos independentes.
+
+Sugestão:
+
+- editor/
+- formatting/
+- spellcheck/
+- grammar/
+- synonyms/
+- repetition/
+- adverb-detector/
+- writing-habits/
+- literary-analysis/
+- statistics/
+- projects/
+- characters/
+- worldbuilding/
+- timeline/
+- notes/
+- autosave/
+- backup/
+- import-export/
+- ai-assistant/
+- settings/
+- productivity/
+
+Cada módulo deverá possuir responsabilidades bem definidas.
+
+Utilize interfaces e tipos TypeScript consistentes.
+
+Evite componentes gigantes e código duplicado.
+
+Implementar tratamento de erros e logs locais para facilitar a identificação de problemas.
+
+---
+
+# 25. PROCESSO DE DESENVOLVIMENTO
+
+Não tente entregar todo o projeto como uma única implementação improvisada.
+
+Desenvolva em etapas, mantendo uma arquitetura integrada.
+
+### Fase 1 — Fundação
+- Configurar Electron.
+- Configurar React e TypeScript.
+- Criar a interface principal.
+- Implementar o editor.
+- Implementar formatação.
+- Implementar projetos e capítulos.
+- Implementar salvamento local.
+
+### Fase 2 — Revisão
+- Corretor ortográfico.
+- Corretor gramatical.
+- Menu contextual.
+- Sinônimos.
+- Dicionário pessoal.
+
+### Fase 3 — Inteligência literária
+- Detector de repetições.
+- Detector de advérbios.
+- Lista personalizada de vícios.
+- Análise de substantivos, verbos, adjetivos e conjunções.
+- Estatísticas do manuscrito.
+- Painel Raio-X.
+
+### Fase 4 — Recursos avançados
+- Fichas de personagens.
+- Worldbuilding.
+- Linha do tempo.
+- Análise literária.
+- Produtividade.
+- Histórico de versões.
+
+### Fase 5 — Compatibilidade
+- Importação DOCX.
+- Exportação DOCX.
+- PDF.
+- Outros formatos.
+- Integração com Google Drive.
+
+### Fase 6 — Otimização e distribuição
+- Testes de 100 mil e 200 mil palavras.
+- Testes de recuperação.
+- Correção de bugs.
+- Otimização de memória.
+- Compilação do instalador Windows.
+- Geração do executável.
+
+Não avance para a próxima fase deixando funcionalidades essenciais da fase anterior quebradas.
+
+---
+
+# 26. CRITÉRIOS DE ACEITAÇÃO
+
+Antes de considerar o projeto concluído, verificar:
+
+- O editor permite escrever e formatar textos normalmente.
+- O documento é salvo automaticamente na máquina.
+- O conteúdo é recuperado após reiniciar o programa.
+- O corretor ortográfico funciona em português brasileiro.
+- O menu do botão direito apresenta sinônimos.
+- O detector de repetições funciona por página.
+- O detector de advérbios identifica ocorrências.
+- O usuário consegue cadastrar seus próprios termos proibidos.
+- O painel apresenta as palavras mais repetidas.
+- Os alertas permitem navegar até o trecho correspondente.
+- As sugestões podem ser aceitas ou ignoradas.
+- A importação e exportação de DOCX funcionam.
+- A análise não congela o editor.
+- Documentos com 100 mil palavras podem ser editados.
+- O programa consegue gerar um executável instalável.
+- Não existem botões essenciais sem funcionalidade.
+- Não há dados de demonstração apresentados como resultados reais.
+
+Criar testes automatizados para as funcionalidades críticas e testes manuais de integração.
+
+---
+
+# 27. INSTRUÇÃO FINAL
+
+Quero que você atue como uma equipe completa de desenvolvimento de software, incluindo:
+
+- Arquiteto de software.
+- Desenvolvedor desktop.
+- Desenvolvedor frontend.
+- Desenvolvedor backend.
+- Especialista em processamento de linguagem natural.
+- Especialista em UX/UI.
+- Engenheiro de qualidade.
+
+Sua missão é construir o NovelForge como um produto real, robusto e profissional.
+
+Priorize a qualidade do editor, a segurança dos documentos, a precisão das análises textuais e o desempenho em manuscritos extensos.
+
+Não reduza funcionalidades importantes a simples simulações.
+
+Se alguma funcionalidade exigir uma API externa, uma biblioteca adicional ou uma configuração do usuário, implemente a integração de maneira adequada e explique os requisitos.
+
+Se houver limitações técnicas, apresente alternativas reais em vez de fingir que a funcionalidade está pronta.
+
+**Primeiro, apresente a arquitetura proposta e a estrutura de pastas. Em seguida, comece a implementação do aplicativo, criando os arquivos e o código necessários.**
+
+Não encerre o trabalho apenas com um planejamento ou uma interface demonstrativa. Continue implementando, testando, corrigindo e preparando o aplicativo para ser compilado e instalado no Windows.
+
+O resultado final deverá ser um verdadeiro estúdio profissional de escrita literária, com foco em Light Novels e livros extensos.
